@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Leave Application Portal - Prasar Bharati, Doordarshan Kendra Agartala</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- Top Organization Header -->
+  <header class="bg-slate-900 text-white shadow-md">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="bg-blue-600 text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded">Official Portal</span>
+          <span id="syncStatusBadge" class="bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-xs px-2 py-0.5 rounded">Cloud Synced</span>
+        </div>
+        <h1 class="text-lg sm:text-xl font-bold mt-1 leading-snug">Prasar Bharati, Doordarshan Kendra Agartala</h1>
+        <p class="text-xs sm:text-sm text-slate-300">AD Nagar, 799003, West Tripura — Employee Leave Management System</p>
+      </div>
+      <div class="flex items-center gap-2 self-start sm:self-center">
+        <button onclick="openCloudModal()" class="text-xs bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 px-3 py-2 rounded-lg transition">
+          Cloud Setup
+        </button>
+        <button id="logoutBtn" onclick="logout()" class="hidden text-xs bg-rose-600 hover:bg-rose-700 text-white font-medium px-3 py-2 rounded-lg transition">
+          Sign Out
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-grow max-w-6xl w-full mx-auto px-4 py-6">
+
+    <!-- AUTH SCREEN (Login & Self-Registration) -->
+    <section id="authSection" class="max-w-md mx-auto bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden mt-4">
+      <div class="bg-slate-100 px-6 py-4 border-b border-slate-200">
+        <h2 class="text-base font-bold text-slate-800">Staff Authentication</h2>
+        <p class="text-xs text-slate-500 mt-0.5">Sign in with your Employee Code or register a new profile</p>
+      </div>
+
+      <!-- Auth Tabs -->
+      <div class="grid grid-cols-2 border-b border-slate-200 text-sm font-medium">
+        <button id="tabLogin" onclick="switchAuthTab('login')" class="py-3 text-blue-600 border-b-2 border-blue-600 bg-blue-50/40">Sign In</button>
+        <button id="tabRegister" onclick="switchAuthTab('register')" class="py-3 text-slate-500 hover:text-slate-700">New Registration</button>
+      </div>
+
+      <!-- Login Form -->
+      <form id="loginForm" onsubmit="handleLogin(event)" class="p-6 space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Employee Code</label>
+          <input type="text" id="loginCode" required placeholder="e.g., DDK-AGT-101" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg text-sm uppercase focus:ring-2 focus:ring-blue-500 focus:outline-none">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Password</label>
+          <input type="password" id="loginPassword" required placeholder="Enter password" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
+        </div>
+        <button type="submit" id="loginSubmitBtn" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 rounded-lg text-sm transition shadow-sm">
+          Sign In to Portal
+        </button>
+        <p class="text-[11px] text-slate-500 text-center pt-1">
+          First time using this portal? Click <strong>New Registration</strong> above to create your Employee or Admin account.
+        </p>
+      </form>
+
+      <!-- Register Form -->
+      <form id="registerForm" onsubmit="handleRegister(event)" class="hidden p-6 space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Account Role</label>
+          <select id="regRole" onchange="toggleAdminKeyField()" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg text-sm bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none">
+            <option value="employee">Employee (30 Earned Leaves / Year)</option>
+            <option value="admin">Admin / Approving Authority</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Full Name</label>
+          <input type="text" id="regName" required placeholder="e.g., Subrata Das" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Employee Code</label>
+            <input type="text" id="regCode" required placeholder="DDK-AGT-105" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg text-sm uppercase focus:ring-2 focus:ring-blue-500 focus:outline-none">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Department / Section</label>
+            <input type="text" id="regDept" required placeholder="Engineering / Admin" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Create Password</label>
+          <input type="password" id="regPassword" required placeholder="Minimum 4 characters" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
+        </div>
+        <div id="adminKeyWrapper" class="hidden bg-amber-50 border border-amber-200 p-3 rounded-lg">
+          <label class="block text-xs font-semibold text-amber-900 uppercase mb-1">Office Admin Authorization Key</label>
+          <input type="password" id="regAdminKey" placeholder="Enter Admin Key" class="w-full px-3 py-2 border border-amber-300 rounded-lg text-sm bg-white focus:outline-none">
+          <p class="text-[11px] text-amber-700 mt-1">Required to register as an approving Admin.</p>
+        </div>
+        <button type="submit" id="registerSubmitBtn" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-lg text-sm transition shadow-sm">
+          Complete Registration
+        </button>
+      </form>
+    </section>
+
+    <!-- EMPLOYEE PORTAL VIEW -->
+    <section id="employeeSection" class="hidden space-y-6">
+      <!-- Employee Welcome & Balance Banner -->
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div>
+          <span class="text-xs font-semibold uppercase tracking-wider text-blue-600">Employee Leave Portal</span>
+          <h2 id="empWelcomeName" class="text-xl font-bold text-slate-900 mt-0.5">Welcome</h2>
+          <p id="empWelcomeMeta" class="text-xs text-slate-500 mt-0.5">Employee Code • Department</p>
+        </div>
+        <div class="grid grid-cols-3 gap-3 sm:gap-4">
+          <div class="bg-blue-50 border border-blue-100 rounded-xl px-4 py-3 text-center">
+            <p class="text-[11px] font-semibold uppercase text-blue-700">Earned Leave Bal.</p>
+            <p id="empElBalance" class="text-xl sm:text-2xl font-bold text-blue-900 mt-0.5">30 / 30</p>
+          </div>
+          <div class="bg-emerald-50 border border-emerald-100 rounded-xl px-4 py-3 text-center">
+            <p class="text-[11px] font-semibold uppercase text-emerald-700">Approved</p>
+            <p id="empApprovedCount" class="text-xl sm:text-2xl font-bold text-emerald-900 mt-0.5">0</p>
+          </div>
+          <div class="bg-amber-50 border border-amber-100 rounded-xl px-4 py-3 text-center">
+            <p class="text-[11px] font-semibold uppercase text-amber-700">Pending</p>
+            <p id="empPendingCount" class="text-xl sm:text-2xl font-bold text-amber-900 mt-0.5">0</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Leave Application Form -->
+        <div class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+          <h3 class="text-base font-bold text-slate-900 border-b border-slate-100 pb-3 mb-4">Apply for Leave</h3>
+          <form onsubmit="submitLeave(event)" class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Employee Name</label>
+                <input type="text" id="appName" required class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-slate-50">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Employee Code</label>
+                <input type="text" id="appCode" required readonly class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm bg-slate-100 text-slate-600 uppercase">
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Department</label>
+              <input type="text" id="appDept" required class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-slate-50">
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Type of Leave</label>
+              <select id="appType" onchange="handleLeaveTypeChange()" required class="w-full px-3 py-2.5 border border-slate-300 rounded-lg text-sm bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                <option value="Earned / Privilege Leave">Earned / Privilege Leave (30 Days/Year Quota)</option>
+                <option value="Compensatory Leave">Compensatory Leave</option>
+                <option value="Casual Leave">Casual Leave</option>
+                <option value="Sick / Medical Leave">Sick / Medical Leave</option>
+                <option value="Other Types of Leave">Other Types of Leave</option>
+              </select>
+              <p id="leavePolicyNote" class="text-[11px] text-blue-700 mt-1">Deducts from your 30-day annual Earned Leave balance upon approval.</p>
+            </div>
+
+            <div id="otherTypeWrapper" class="hidden">
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Specify Leave Type</label>
+              <input type="text" id="appOtherType" placeholder="e.g., Special Casual Leave / Maternity / Paternity" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm">
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Whether Station Leave is Required?</label>
+              <select id="appStationLeave" onchange="toggleStationAddress()" class="w-full px-3 py-2.5 border border-slate-300 rounded-lg text-sm bg-white">
+                <option value="No">No</option>
+                <option value="Yes">Yes</option>
+              </select>
+            </div>
+
+            <div id="stationAddressWrapper" class="hidden">
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Outstation Address & Contact (Optional)</label>
+              <input type="text" id="appStationAddress" placeholder="Address during station leave" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm">
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Start Date</label>
+                <input type="date" id="appStartDate" onchange="calculateDays()" required class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">End Date</label>
+                <input type="date" id="appEndDate" onchange="calculateDays()" required class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm">
+              </div>
+            </div>
+
+            <div class="bg-slate-50 border border-slate-200 rounded-lg px-3.5 py-2 flex items-center justify-between text-xs">
+              <span class="text-slate-600 font-medium">Total Leave Duration:</span>
+              <span id="calculatedDaysLabel" class="font-bold text-slate-900">0 Day(s)</span>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Reason / Purpose of Leave</label>
+              <textarea id="appReason" rows="2" required placeholder="Brief reason for leave application..." class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"></textarea>
+            </div>
+
+            <button type="submit" id="leaveSubmitBtn" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 rounded-lg text-sm transition shadow-sm">
+              Submit Leave Application
+            </button>
+          </form>
+        </div>
+
+        <!-- Employee Leave History -->
+        <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+            <h3 class="text-base font-bold text-slate-900">My Leave Applications</h3>
+            <button onclick="refreshData()" class="text-xs text-blue-600 hover:underline font-medium">Refresh Status</button>
+          </div>
+          <div id="employeeLeaveList" class="space-y-3"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ADMIN APPROVAL CONSOLE VIEW -->
+    <section id="adminSection" class="hidden space-y-6">
+      <!-- Admin Header Banner -->
+      <div class="bg-slate-900 text-white rounded-2xl p-5 sm:p-6 shadow-sm flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div>
+          <span class="bg-amber-500 text-slate-950 text-[11px] font-bold uppercase px-2.5 py-0.5 rounded">Admin Approval Console</span>
+          <h2 class="text-xl font-bold mt-1.5">Prasar Bharati, Doordarshan Kendra Agartala</h2>
+          <p id="adminWelcomeMeta" class="text-xs text-slate-300 mt-0.5">AD Nagar, 799003, West Tripura • Logged in as Admin</p>
+        </div>
+        <div class="grid grid-cols-3 gap-3 text-center">
+          <div class="bg-slate-800 border border-slate-700 rounded-xl px-4 py-2.5">
+            <p class="text-[11px] text-amber-400 uppercase font-semibold">Pending</p>
+            <p id="admPendingCount" class="text-xl font-bold mt-0.5">0</p>
+          </div>
+          <div class="bg-slate-800 border border-slate-700 rounded-xl px-4 py-2.5">
+            <p class="text-[11px] text-emerald-400 uppercase font-semibold">Approved</p>
+            <p id="admApprovedCount" class="text-xl font-bold mt-0.5">0</p>
+          </div>
+          <div class="bg-slate-800 border border-slate-700 rounded-xl px-4 py-2.5">
+            <p class="text-[11px] text-rose-400 uppercase font-semibold">Rejected</p>
+            <p id="admRejectedCount" class="text-xl font-bold mt-0.5">0</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Filter Bar & Table -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap gap-2">
+            <button onclick="setAdminFilter('All')" id="filterAll" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white">All Applications</button>
+            <button onclick="setAdminFilter('Pending')" id="filterPending" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Pending</button>
+            <button onclick="setAdminFilter('Approved')" id="filterApproved" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Approved</button>
+            <button onclick="setAdminFilter('Rejected')" id="filterRejected" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Rejected</button>
+          </div>
+          <button onclick="refreshData()" class="text-xs bg-blue-50 text-blue-700 hover:bg-blue-100 px-3 py-1.5 rounded-lg font-semibold">
+            Sync Latest Requests
+          </button>
+        </div>
+
+        <!-- Desktop Table -->
+        <div class="hidden md:block overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase text-slate-600">
+                <th class="py-3.5 px-4">Employee Name</th>
+                <th class="py-3.5 px-4">Employee Code</th>
+                <th class="py-3.5 px-4">Types of Leaves</th>
+                <th class="py-3.5 px-4">Station Leave Required</th>
+                <th class="py-3.5 px-4">Start Date</th>
+                <th class="py-3.5 px-4">End Date</th>
+                <th class="py-3.5 px-4">Status</th>
+                <th class="py-3.5 px-4 text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody id="adminTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
+          </table>
+        </div>
+
+        <!-- Mobile Cards for Admin -->
+        <div id="adminMobileCards" class="md:hidden divide-y divide-slate-200"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 py-4 px-4 text-center text-xs text-slate-500 mt-8">
+    Prasar Bharati, Doordarshan Kendra Agartala, AD Nagar, 799003, West Tripura • Official Leave Portal
+  </footer>
+
+  <!-- CLOUD SETUP MODAL -->
+  <div id="cloudModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-xl w-full shadow-xl border border-slate-200 overflow-hidden max-h-[90vh] flex flex-col">
+      <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <div>
+          <h3 class="font-bold text-base">Google Cloud Sync Status</h3>
+          <p class="text-xs text-slate-300">Connected to your Google Sheets & Apps Script backend</p>
+        </div>
+        <button onclick="closeCloudModal()" class="text-slate-400 hover:text-white text-xl leading-none">&times;</button>
+      </div>
+      <div class="p-5 overflow-y-auto space-y-4 text-xs text-slate-700">
+        <div>
+          <label class="block font-bold text-slate-800 uppercase mb-1">Google Apps Script Web App URL</label>
+          <input type="url" id="scriptUrlInput" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm">
+          <div class="flex gap-2 mt-2">
+            <button onclick="saveScriptUrl()" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-4 py-2 rounded-lg">Save & Sync Cloud</button>
+            <button onclick="resetDefaultScriptUrl()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold px-3 py-2 rounded-lg">Restore Default URL</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed bottom-5 right-5 bg-slate-900 text-white text-xs font-medium px-4 py-3 rounded-xl shadow-lg z-50"></div>
+
+  <script>
+    const ORG_NAME = "Prasar Bharati, Doordarshan Kendra Agartala";
+    const ORG_ADDRESS = "AD Nagar, 799003, West Tripura";
+    const ANNUAL_EARNED_QUOTA = 30;
+    const DEFAULT_ADMIN_KEY = "DDK-ADMIN-2026";
+
+    // Pre-configured with your deployed Google Apps Script Web App URL
+    const HARDCODED_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxbOuQXCbftMTV6S_unzju1-ClDavSGcVVM8AGpLx2nC6bSdEz-N9kM7fLBcSiRqz1i/exec";
+
+    let scriptUrl = localStorage.getItem("ddk_script_url") || HARDCODED_SCRIPT_URL;
+    let currentUser = JSON.parse(localStorage.getItem("ddk_current_user") || "null");
+    let adminFilter = "All";
+
+    let users = [];
+    let leaves = [];
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.remove("hidden");
+      setTimeout(() => t.classList.add("hidden"), 3200);
+    }
+
+    function updateSyncBadge() {
+      const badge = document.getElementById("syncStatusBadge");
+      if (scriptUrl) {
+        badge.textContent = "Cloud Synced";
+        badge.className = "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-xs px-2 py-0.5 rounded";
+      } else {
+        badge.textContent = "Local Mode";
+        badge.className = "bg-amber-500/20 text-amber-300 border border-amber-500/30 text-xs px-2 py-0.5 rounded";
+      }
+    }
+
+    // Auth UI Handlers
+    function switchAuthTab(tab) {
+      const isLogin = tab === "login";
+      document.getElementById("loginForm").classList.toggle("hidden", !isLogin);
+      document.getElementById("registerForm").classList.toggle("hidden", isLogin);
+      document.getElementById("tabLogin").className = isLogin
+        ? "py-3 text-blue-600 border-b-2 border-blue-600 bg-blue-50/40"
+        : "py-3 text-slate-500 hover:text-slate-700";
+      document.getElementById("tabRegister").className = !isLogin
+        ? "py-3 text-blue-600 border-b-2 border-blue-600 bg-blue-50/40"
+        : "py-3 text-slate-500 hover:text-slate-700";
+    }
+
+    function toggleAdminKeyField() {
+      const role = document.getElementById("regRole").value;
+      document.getElementById("adminKeyWrapper").classList.toggle("hidden", role !== "admin");
+    }
+
+    async function handleRegister(e) {
+      e.preventDefault();
+      const btn = document.getElementById("registerSubmitBtn");
+      const role = document.getElementById("regRole").value;
+      const name = document.getElementById("regName").value.trim();
+      const code = document.getElementById("regCode").value.trim().toUpperCase();
+      const dept = document.getElementById("regDept").value.trim();
+      const password = document.getElementById("regPassword").value;
+      const adminKey = document.getElementById("regAdminKey").value.trim();
+
+      btn.disabled = true;
+      btn.textContent = "Registering...";
+
+      try {
+        const res = await fetch(scriptUrl, {
+          method: "POST",
+          body: JSON.stringify({ action: "register", role, name, code, dept, password, adminKey })
+        });
+        const data = await res.json();
+        if (!data.success) {
+          alert(data.message || "Registration failed");
+          return;
+        }
+        currentUser = { code, name, dept, role };
+        localStorage.setItem("ddk_current_user", JSON.stringify(currentUser));
+        await refreshData();
+        renderApp();
+        showToast("Registered & saved to Google Sheet!");
+      } catch (err) {
+        alert("Cloud connection error. Please check your internet connection.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Complete Registration";
+      }
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      const btn = document.getElementById("loginSubmitBtn");
+      const code = document.getElementById("loginCode").value.trim().toUpperCase();
+      const password = document.getElementById("loginPassword").value;
+
+      btn.disabled = true;
+      btn.textContent = "Signing in...";
+
+      try {
+        const res = await fetch(scriptUrl, {
+          method: "POST",
+          body: JSON.stringify({ action: "login", code, password })
+        });
+        const data = await res.json();
+        if (!data.success) {
+          alert(data.message || "Invalid Employee Code or Password");
+          return;
+        }
+        currentUser = data.user;
+        localStorage.setItem("ddk_current_user", JSON.stringify(currentUser));
+        await refreshData();
+        renderApp();
+        showToast(`Welcome, ${currentUser.name}`);
+      } catch (err) {
+        alert("Unable to connect to Cloud server. Please check your internet connection.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Sign In to Portal";
+      }
+    }
+
+    function logout() {
+      currentUser = null;
+      localStorage.removeItem("ddk_current_user");
+      renderApp();
+    }
+
+    async function refreshData() {
+      if (!scriptUrl) {
+        renderApp();
+        return;
+      }
+      try {
+        const res = await fetch(scriptUrl, {
+          method: "POST",
+          body: JSON.stringify({ action: "getData" })
+        });
+        const data = await res.json();
+        if (data.success) {
+          users = data.users || [];
+          leaves = (data.leaves || []).slice().reverse();
+          renderApp();
+        }
+      } catch (err) {
+        showToast("Sync failed - check internet connection");
+      }
+    }
+
+    // Format Google Sheets dates cleanly (YYYY-MM-DD)
+    function formatDateStr(val) {
+      if (!val) return "";
+      const s = String(val);
+      if (s.includes("T")) return s.split("T")[0];
+      return s;
+    }
+
+    // Earned Leave Balance Calculation (Only Earned Leave deducts from 30 days)
+    function getEarnedLeaveUsed(empCode) {
+      return leaves
+        .filter(l => String(l.employeeCode).toUpperCase() === String(empCode).toUpperCase() &&
+                     l.status === "Approved" &&
+                     String(l.type).startsWith("Earned / Privilege Leave"))
+        .reduce((sum, l) => sum + Number(l.days || 0), 0);
+    }
+
+    function handleLeaveTypeChange() {
+      const type = document.getElementById("appType").value;
+      document.getElementById("otherTypeWrapper").classList.toggle("hidden", type !== "Other Types of Leave");
+      const note = document.getElementById("leavePolicyNote");
+      if (type === "Earned / Privilege Leave") {
+        note.textContent = "Deducts from your 30-day annual Earned Leave balance upon approval.";
+        note.className = "text-[11px] text-blue-700 mt-1";
+      } else {
+        note.textContent = "No fixed annual cap. Does not deduct from your 30-day Earned Leave quota.";
+        note.className = "text-[11px] text-emerald-700 mt-1";
+      }
+    }
+
+    function toggleStationAddress() {
+      const val = document.getElementById("appStationLeave").value;
+      document.getElementById("stationAddressWrapper").classList.toggle("hidden", val !== "Yes");
+    }
+
+    function calculateDays() {
+      const s = document.getElementById("appStartDate").value;
+      const e = document.getElementById("appEndDate").value;
+      if (!s || !e) return 0;
+      const start = new Date(s);
+      const end = new Date(e);
+      if (end < start) {
+        document.getElementById("calculatedDaysLabel").textContent = "Invalid date range";
+        return -1;
+      }
+      const diff = Math.round((end - start) / (1000 * 60 * 60 * 24)) + 1;
+      document.getElementById("calculatedDaysLabel").textContent = `${diff} Day(s)`;
+      return diff;
+    }
+
+    async function submitLeave(e) {
+      e.preventDefault();
+      const days = calculateDays();
+      if (days <= 0) return alert("Please select a valid Start Date and End Date.");
+
+      const baseType = document.getElementById("appType").value;
+      const otherText = document.getElementById("appOtherType").value.trim();
+      const finalType = (baseType === "Other Types of Leave" && otherText)
+        ? `Other (${otherText})`
+        : baseType;
+
+      if (baseType === "Earned / Privilege Leave") {
+        const used = getEarnedLeaveUsed(currentUser.code);
+        const remaining = ANNUAL_EARNED_QUOTA - used;
+        if (days > remaining) {
+          return alert(`Insufficient Earned Leave balance. You have ${remaining} day(s) remaining out of 30.`);
+        }
+      }
+
+      const btn = document.getElementById("leaveSubmitBtn");
+      btn.disabled = true;
+      btn.textContent = "Submitting & Notifying Admin...";
+
+      const newLeave = {
+        id: "DDK-LV-" + new Date().getFullYear() + "-" + String(Math.floor(100 + Math.random() * 900)),
+        employeeCode: currentUser.code,
+        employeeName: document.getElementById("appName").value.trim(),
+        department: document.getElementById("appDept").value.trim(),
+        type: finalType,
+        stationLeave: document.getElementById("appStationLeave").value,
+        stationAddress: document.getElementById("appStationAddress").value.trim(),
+        startDate: document.getElementById("appStartDate").value,
+        endDate: document.getElementById("appEndDate").value,
+        days: days,
+        reason: document.getElementById("appReason").value.trim(),
+        status: "Pending",
+        appliedAt: new Date().toISOString().split("T")[0],
+        reviewedBy: "",
+        reviewedAt: ""
+      };
+
+      try {
+        const res = await fetch(scriptUrl, {
+          method: "POST",
+          body: JSON.stringify({ action: "applyLeave", leave: newLeave })
+        });
+        const data = await res.json();
+        if (!data.success) {
+          alert("Failed to submit leave.");
+          return;
+        }
+        await refreshData();
+        e.target.reset();
+        prefillEmployeeForm();
+        showToast("Leave submitted & Admin notified via email!");
+      } catch (err) {
+        alert("Network error while submitting leave.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Submit Leave Application";
+      }
+    }
+
+    async function updateLeaveStatus(id, status) {
+      const reviewedBy = `${currentUser.name} (${currentUser.code})`;
+      const reviewedAt = new Date().toISOString().split("T")[0];
+
+      try {
+        showToast(`Marking as ${status}...`);
+        const res = await fetch(scriptUrl, {
+          method: "POST",
+          body: JSON.stringify({ action: "updateStatus", id, status, reviewedBy, reviewedAt })
+        });
+        const data = await res.json();
+        if (data.success) {
+          await refreshData();
+          showToast(`Application ${status}`);
+        }
+      } catch (err) {
+        alert("Failed to update status in Cloud.");
+      }
+    }
+
+    function setAdminFilter(filter) {
+      adminFilter = filter;
+      ["All", "Pending", "Approved", "Rejected"].forEach(f => {
+        const btn = document.getElementById("filter" + f);
+        btn.className = (f === filter)
+          ? "px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white"
+          : "px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200";
+      });
+      renderAdminView();
+    }
+
+    function prefillEmployeeForm() {
+      if (!currentUser) return;
+      document.getElementById("appName").value = currentUser.name;
+      document.getElementById("appCode").value = currentUser.code;
+      document.getElementById("appDept").value = currentUser.dept;
+      document.getElementById("calculatedDaysLabel").textContent = "0 Day(s)";
+      handleLeaveTypeChange();
+      toggleStationAddress();
+    }
+
+    function renderApp() {
+      updateSyncBadge();
+      const authSec = document.getElementById("authSection");
+      const empSec = document.getElementById("employeeSection");
+      const admSec = document.getElementById("adminSection");
+      const logoutBtn = document.getElementById("logoutBtn");
+
+      if (!currentUser) {
+        authSec.classList.remove("hidden");
+        empSec.classList.add("hidden");
+        admSec.classList.add("hidden");
+        logoutBtn.classList.add("hidden");
+        return;
+      }
+
+      authSec.classList.add("hidden");
+      logoutBtn.classList.remove("hidden");
+
+      if (currentUser.role === "admin") {
+        empSec.classList.add("hidden");
+        admSec.classList.remove("hidden");
+        renderAdminView();
+      } else {
+        admSec.classList.add("hidden");
+        empSec.classList.remove("hidden");
+        renderEmployeeView();
+      }
+    }
+
+    function renderEmployeeView() {
+      document.getElementById("empWelcomeName").textContent = currentUser.name;
+      document.getElementById("empWelcomeMeta").textContent = `Employee Code: ${currentUser.code} • Department: ${currentUser.dept}`;
+      prefillEmployeeForm();
+
+      const myLeaves = leaves.filter(l => String(l.employeeCode).toUpperCase() === String(currentUser.code).toUpperCase());
+      const usedEl = getEarnedLeaveUsed(currentUser.code);
+      const remEl = Math.max(0, ANNUAL_EARNED_QUOTA - usedEl);
+
+      document.getElementById("empElBalance").textContent = `${remEl} / ${ANNUAL_EARNED_QUOTA}`;
+      document.getElementById("empApprovedCount").textContent = myLeaves.filter(l => l.status === "Approved").length;
+      document.getElementById("empPendingCount").textContent = myLeaves.filter(l => l.status === "Pending").length;
+
+      const list = document.getElementById("employeeLeaveList");
+      if (myLeaves.length === 0) {
+        list.innerHTML = `<p class="text-sm text-slate-400 text-center py-8">No leave applications submitted yet.</p>`;
+        return;
+      }
+
+      list.innerHTML = myLeaves.map(l => {
+        const badgeClass = l.status === "Approved"
+          ? "bg-emerald-100 text-emerald-800"
+          : l.status === "Rejected"
+            ? "bg-rose-100 text-rose-800"
+            : "bg-amber-100 text-amber-800";
+
+        return `
+          <div class="border border-slate-200 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-slate-50/50">
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs font-bold text-slate-500">${l.id}</span>
+                <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full ${badgeClass}">${l.status}</span>
+                <span class="text-xs bg-slate-200 text-slate-700 px-2 py-0.5 rounded">Station Leave: ${l.stationLeave}</span>
+              </div>
+              <h4 class="font-bold text-slate-900 text-sm mt-1.5">${l.type} (${l.days} Day${l.days > 1 ? 's' : ''})</h4>
+              <p class="text-xs text-slate-600 mt-0.5">${formatDateStr(l.startDate)} to ${formatDateStr(l.endDate)} • ${l.reason}</p>
+            </div>
+            ${l.status === "Approved" ? `
+              <button onclick="downloadPdfReceipt('${l.id}')" class="self-start sm:self-center shrink-0 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-3.5 py-2 rounded-lg transition">
+                Download PDF Receipt
+              </button>
+            ` : ""}
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderAdminView() {
+      document.getElementById("adminWelcomeMeta").textContent = `${ORG_ADDRESS} • Signed in as ${currentUser.name} (${currentUser.code})`;
+      document.getElementById("admPendingCount").textContent = leaves.filter(l => l.status === "Pending").length;
+      document.getElementById("admApprovedCount").textContent = leaves.filter(l => l.status === "Approved").length;
+      document.getElementById("admRejectedCount").textContent = leaves.filter(l => l.status === "Rejected").length;
+
+      const filtered = adminFilter === "All" ? leaves : leaves.filter(l => l.status === adminFilter);
+      const tbody = document.getElementById("adminTableBody");
+      const mobileCards = document.getElementById("adminMobileCards");
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" class="text-center py-8 text-slate-400">No applications found in this category.</td></tr>`;
+        mobileCards.innerHTML = `<p class="text-center py-8 text-sm text-slate-400">No applications found.</p>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(l => {
+        const elRem = Math.max(0, ANNUAL_EARNED_QUOTA - getEarnedLeaveUsed(l.employeeCode));
+        const badge = l.status === "Approved"
+          ? `<span class="bg-emerald-100 text-emerald-800 text-xs font-semibold px-2.5 py-0.5 rounded-full">Approved</span>`
+          : l.status === "Rejected"
+            ? `<span class="bg-rose-100 text-rose-800 text-xs font-semibold px-2.5 py-0.5 rounded-full">Rejected</span>`
+            : `<span class="bg-amber-100 text-amber-800 text-xs font-semibold px-2.5 py-0.5 rounded-full">Pending</span>`;
+
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="py-3.5 px-4 font-semibold text-slate-900">
+              ${l.employeeName}
+              <div class="text-[11px] font-normal text-slate-500">${l.department}</div>
+            </td>
+            <td class="py-3.5 px-4 font-mono text-xs text-slate-700">
+              ${l.employeeCode}
+              <div class="text-[11px] font-sans text-blue-600">EL Bal: ${elRem}/30</div>
+            </td>
+            <td class="py-3.5 px-4 text-xs font-medium text-slate-800">
+              ${l.type}
+              <div class="text-[11px] text-slate-500">${l.days} day(s)</div>
+            </td>
+            <td class="py-3.5 px-4 text-xs">
+              <span class="font-semibold ${l.stationLeave === 'Yes' ? 'text-amber-700' : 'text-slate-600'}">${l.stationLeave}</span>
+            </td>
+            <td class="py-3.5 px-4 text-xs text-slate-700">${formatDateStr(l.startDate)}</td>
+            <td class="py-3.5 px-4 text-xs text-slate-700">${formatDateStr(l.endDate)}</td>
+            <td class="py-3.5 px-4">${badge}</td>
+            <td class="py-3.5 px-4 text-right space-x-1.5 whitespace-nowrap">
+              ${l.status === "Pending" ? `
+                <button onclick="updateLeaveStatus('${l.id}', 'Approved')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-2.5 py-1.5 rounded-lg">Approve</button>
+                <button onclick="updateLeaveStatus('${l.id}', 'Rejected')" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold px-2.5 py-1.5 rounded-lg">Reject</button>
+              ` : ""}
+              ${l.status === "Approved" ? `
+                <button onclick="downloadPdfReceipt('${l.id}')" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-2.5 py-1.5 rounded-lg">PDF Receipt</button>
+              ` : ""}
+            </td>
+          </tr>
+        `;
+      }).join("");
+
+      mobileCards.innerHTML = filtered.map(l => {
+        const elRem = Math.max(0, ANNUAL_EARNED_QUOTA - getEarnedLeaveUsed(l.employeeCode));
+        return `
+          <div class="p-4 space-y-2.5">
+            <div class="flex items-start justify-between">
+              <div>
+                <h4 class="font-bold text-slate-900 text-sm">${l.employeeName}</h4>
+                <p class="text-xs text-slate-500">${l.employeeCode} • ${l.department} • EL Bal: ${elRem}/30</p>
+              </div>
+              <span class="text-xs font-bold px-2 py-0.5 rounded bg-slate-100">${l.status}</span>
+            </div>
+            <div class="text-xs text-slate-700 space-y-1 bg-slate-50 p-2.5 rounded-lg">
+              <p><strong>Leave Type:</strong> ${l.type} (${l.days} day/s)</p>
+              <p><strong>Station Leave Required:</strong> ${l.stationLeave}</p>
+              <p><strong>Dates:</strong> ${formatDateStr(l.startDate)} to ${formatDateStr(l.endDate)}</p>
+              <p><strong>Reason:</strong> ${l.reason}</p>
+            </div>
+            <div class="flex gap-2 pt-1">
+              ${l.status === "Pending" ? `
+                <button onclick="updateLeaveStatus('${l.id}', 'Approved')" class="flex-1 bg-emerald-600 text-white text-xs font-semibold py-2 rounded-lg">Approve</button>
+                <button onclick="updateLeaveStatus('${l.id}', 'Rejected')" class="flex-1 bg-rose-600 text-white text-xs font-semibold py-2 rounded-lg">Reject</button>
+              ` : ""}
+              ${l.status === "Approved" ? `
+                <button onclick="downloadPdfReceipt('${l.id}')" class="w-full bg-slate-900 text-white text-xs font-semibold py-2 rounded-lg">Download PDF Receipt</button>
+              ` : ""}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // Generate Official A4 PDF Receipt
+    function downloadPdfReceipt(id) {
+      const l = leaves.find(item => item.id === id);
+      if (!l) return;
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ unit: "mm", format: "a4" });
+
+      // Header Banner
+      doc.setFillColor(15, 23, 42);
+      doc.rect(0, 0, 210, 38, "F");
+
+      doc.setTextColor(255, 255, 255);
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(14);
+      doc.text("PRASAR BHARATI", 105, 13, { align: "center" });
+      doc.setFontSize(12);
+      doc.text("DOORDARSHAN KENDRA AGARTALA", 105, 20, { align: "center" });
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(9.5);
+      doc.text("AD Nagar, 799003, West Tripura", 105, 27, { align: "center" });
+      doc.setFontSize(8.5);
+      doc.text("OFFICIAL LEAVE SANCTION & APPROVAL RECEIPT", 105, 33, { align: "center" });
+
+      // Meta Bar
+      doc.setTextColor(30, 41, 59);
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(10);
+      doc.text(`Receipt / Application ID: ${l.id}`, 20, 50);
+      doc.text(`Approval Date: ${formatDateStr(l.reviewedAt) || new Date().toISOString().split("T")[0]}`, 190, 50, { align: "right" });
+
+      doc.setDrawColor(203, 213, 225);
+      doc.line(20, 54, 190, 54);
+
+      const elUsed = getEarnedLeaveUsed(l.employeeCode);
+      const elRem = Math.max(0, ANNUAL_EARNED_QUOTA - elUsed);
+
+      const rows = [
+        ["Organization", "Prasar Bharati, Doordarshan Kendra Agartala, AD Nagar, 799003, West Tripura"],
+        ["Employee Name", l.employeeName],
+        ["Employee Code", l.employeeCode],
+        ["Department / Section", l.department],
+        ["Type of Leave", l.type],
+        ["Station Leave Required", l.stationLeave + (l.stationLeave === "Yes" && l.stationAddress ? ` (${l.stationAddress})` : "")],
+        ["Start Date", formatDateStr(l.startDate)],
+        ["End Date", formatDateStr(l.endDate)],
+        ["Total Duration", `${l.days} Day(s)`],
+        ["Earned Leave Balance", `${elRem} Days Remaining out of 30 Annual Earned Leaves`],
+        ["Purpose / Reason", l.reason],
+        ["Sanction Status", String(l.status).toUpperCase()],
+        ["Approved By", l.reviewedBy || "Competent Authority, DDK Agartala"]
+      ];
+
+      let y = 64;
+      rows.forEach(([label, val]) => {
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(9.5);
+        doc.setTextColor(71, 85, 105);
+        doc.text(label + ":", 22, y);
+
+        doc.setFont("helvetica", "normal");
+        doc.setTextColor(15, 23, 42);
+        const wrapped = doc.splitTextToSize(String(val), 112);
+        doc.text(wrapped, 75, y);
+        y += Math.max(8, wrapped.length * 5.5 + 2.5);
+        doc.setDrawColor(241, 245, 249);
+        doc.line(20, y - 3, 190, y - 3);
+      });
+
+      // Approval Seal Box
+      y += 8;
+      doc.setDrawColor(16, 185, 129);
+      doc.setFillColor(236, 253, 245);
+      doc.roundedRect(20, y, 170, 24, 3, 3, "FD");
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(10);
+      doc.setTextColor(6, 95, 70);
+      doc.text("DIGITALLY VERIFIED & APPROVED", 26, y + 9);
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(8.5);
+      doc.text("Issued by Prasar Bharati, Doordarshan Kendra Agartala, AD Nagar, 799003, West Tripura", 26, y + 16);
+
+      // Footer
+      doc.setFontSize(8);
+      doc.setTextColor(100, 116, 139);
+      doc.text("This is a system-generated leave sanction receipt. No physical signature is required.", 105, 282, { align: "center" });
+
+      doc.save(`DDK_Agartala_Leave_Receipt_${l.employeeCode}_${l.id}.pdf`);
+    }
+
+    function openCloudModal() {
+      document.getElementById("scriptUrlInput").value = scriptUrl;
+      document.getElementById("cloudModal").classList.remove("hidden");
+    }
+
+    function closeCloudModal() {
+      document.getElementById("cloudModal").classList.add("hidden");
+    }
+
+    function saveScriptUrl() {
+      const val = document.getElementById("scriptUrlInput").value.trim();
+      if (!val) return alert("Please paste a valid Google Apps Script Web App URL.");
+      scriptUrl = val;
+      localStorage.setItem("ddk_script_url", scriptUrl);
+      closeCloudModal();
+      refreshData();
+      showToast("Cloud URL updated!");
+    }
+
+    function resetDefaultScriptUrl() {
+      scriptUrl = HARDCODED_SCRIPT_URL;
+      localStorage.removeItem("ddk_script_url");
+      closeCloudModal();
+      refreshData();
+      showToast("Restored default Cloud URL");
+    }
+
+    // Initialize
+    if (scriptUrl) {
+      refreshData();
+    } else {
+      renderApp();
+    }
+  </script>
+</body>
+</html>

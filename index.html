@@ -248,7 +248,7 @@
           <span class="bg-amber-500 text-slate-950 text-[11px] font-bold uppercase px-2.5 py-0.5 rounded">Competent Authority Approval Console</span>
           <h2 class="text-xl font-bold mt-1.5">Prasar Bharati, Doordarshan Kendra Agartala</h2>
           <p id="adminWelcomeMeta" class="text-xs text-slate-300 mt-0.5">AD Nagar, 799003, West Tripura • Signed in as Competent Authority</p>
-          <!-- Active Approving Authority Designation Selector (Editable on Console) -->
+          <!-- Active Approving Authority Designation Selector -->
           <div class="mt-3 flex flex-wrap items-center gap-2">
             <label for="activeAdminPostSelect" class="text-[11px] font-semibold uppercase text-slate-300">Sanctioning Post:</label>
             <select id="activeAdminPostSelect" onchange="updateActiveAdminPost()" class="bg-slate-800 border border-slate-600 text-white text-xs rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-amber-400">
@@ -366,6 +366,14 @@
     let users = [];
     let leaves = [];
 
+    // Migrate any cached legacy admin session immediately on load
+    if (currentUser && String(currentUser.role).toLowerCase() === "admin" && !currentUser.designation) {
+      const codeKey = String(currentUser.code || "").toUpperCase();
+      currentUser.designation = adminPostsMap[codeKey] ||
+        (STANDARD_POSTS.includes(currentUser.dept) ? currentUser.dept : "Head of Office");
+      localStorage.setItem("ddk_current_user", JSON.stringify(currentUser));
+    }
+
     function showToast(msg) {
       const t = document.getElementById("toast");
       t.textContent = msg;
@@ -419,10 +427,9 @@
     function getUserDesignation(user) {
       if (!user) return "";
       if (user.designation) return user.designation;
-      if (user.code && adminPostsMap[user.code.toUpperCase()]) {
-        return adminPostsMap[user.code.toUpperCase()];
+      if (user.code && adminPostsMap[String(user.code).toUpperCase()]) {
+        return adminPostsMap[String(user.code).toUpperCase()];
       }
-      // If dept was saved as one of the posts on existing accounts, use it
       if (user.dept && STANDARD_POSTS.includes(user.dept)) {
         return user.dept;
       }
@@ -490,7 +497,7 @@
           return;
         }
         const loggedUser = data.user;
-        if (loggedUser.role === "admin") {
+        if (String(loggedUser.role).toLowerCase() === "admin") {
           loggedUser.designation = getUserDesignation(loggedUser);
         }
         currentUser = loggedUser;
@@ -533,7 +540,6 @@
       }
     }
 
-    // Format Google Sheets dates cleanly (YYYY-MM-DD)
     function formatDateStr(val) {
       if (!val) return "";
       const s = String(val);
@@ -541,7 +547,6 @@
       return s;
     }
 
-    // Earned Leave Balance Calculation (Only Earned Leave deducts from 30 days)
     function getEarnedLeaveUsed(empCode) {
       return leaves
         .filter(l => String(l.employeeCode).toUpperCase() === String(empCode).toUpperCase() &&
@@ -646,7 +651,6 @@
       }
     }
 
-    // Admin Console Post/Designation Controls
     function syncAdminPostSelector() {
       const desig = getUserDesignation(currentUser);
       const selectEl = document.getElementById("activeAdminPostSelect");
@@ -682,7 +686,7 @@
     function persistAdminDesignation(desig) {
       if (!currentUser) return;
       currentUser.designation = desig;
-      adminPostsMap[currentUser.code.toUpperCase()] = desig;
+      adminPostsMap[String(currentUser.code).toUpperCase()] = desig;
       localStorage.setItem("ddk_current_user", JSON.stringify(currentUser));
       localStorage.setItem("ddk_admin_posts", JSON.stringify(adminPostsMap));
       document.getElementById("adminWelcomeMeta").textContent =
@@ -693,7 +697,6 @@
     function formatApproverDisplay(rawReviewedBy) {
       if (!rawReviewedBy) return "Competent Authority, DDK Agartala";
       const str = String(rawReviewedBy).trim();
-      // If previously saved in old "Name (DDK-AGT-XXX)" format, clean out the code
       const legacyMatch = str.match(/^(.*?)\s*\((DDK-[^)]+)\)$/i);
       if (legacyMatch) {
         const cleanName = legacyMatch[1].trim();
@@ -706,7 +709,6 @@
 
     async function updateLeaveStatus(id, status) {
       const designation = getUserDesignation(currentUser);
-      // Save Name + Designation (without Employee Code)
       const reviewedBy = `${currentUser.name}, ${designation}`;
       const reviewedAt = new Date().toISOString().split("T")[0];
 
@@ -765,7 +767,7 @@
       authSec.classList.add("hidden");
       logoutBtn.classList.remove("hidden");
 
-      if (currentUser.role === "admin") {
+      if (String(currentUser.role).toLowerCase() === "admin") {
         empSec.classList.add("hidden");
         admSec.classList.remove("hidden");
         renderAdminView();

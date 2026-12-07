@@ -65,7 +65,7 @@
           Sign In to Portal
         </button>
         <p class="text-[11px] text-slate-500 text-center pt-1">
-          First time using this portal? Click <strong>New Registration</strong> above to create your Employee or Admin account.
+          First time using this portal? Click <strong>New Registration</strong> above to create your Employee or Competent Authority account.
         </p>
       </form>
 
@@ -73,18 +73,37 @@
       <form id="registerForm" onsubmit="handleRegister(event)" class="hidden p-6 space-y-4">
         <div>
           <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Account Role</label>
-          <select id="regRole" onchange="toggleAdminKeyField()" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg text-sm bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none">
+          <select id="regRole" onchange="toggleAdminFields()" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg text-sm bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none">
             <option value="employee">Employee (30 Earned Leaves / Year)</option>
-            <option value="admin">Admin / Approving Authority</option>
+            <option value="admin">Admin / Competent Authority</option>
           </select>
         </div>
+
+        <!-- Competent Authority Post / Designation Selector -->
+        <div id="adminPostWrapper" class="hidden bg-blue-50/70 border border-blue-200 p-3.5 rounded-lg space-y-2.5">
+          <div>
+            <label class="block text-xs font-semibold text-blue-950 uppercase mb-1">Competent Authority Post / Designation</label>
+            <select id="regAdminPost" onchange="toggleCustomPostField()" class="w-full px-3 py-2 border border-blue-300 rounded-lg text-sm bg-white focus:outline-none">
+              <option value="TD">TD</option>
+              <option value="Head of Office">Head of Office</option>
+              <option value="Head of Engineering">Head of Engineering</option>
+              <option value="Assistant Engineer">Assistant Engineer</option>
+              <option value="Other">Other Post / Designation</option>
+            </select>
+          </div>
+          <div id="customPostWrapper" class="hidden">
+            <label class="block text-xs font-semibold text-blue-950 uppercase mb-1">Specify Post / Designation</label>
+            <input type="text" id="regCustomPost" placeholder="e.g., Deputy Director / Programme Head" class="w-full px-3 py-2 border border-blue-300 rounded-lg text-sm bg-white focus:outline-none">
+          </div>
+        </div>
+
         <div>
           <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Full Name</label>
           <input type="text" id="regName" required placeholder="e.g., Subrata Das" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Employee Code</label>
+            <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Employee Code (Login ID)</label>
             <input type="text" id="regCode" required placeholder="DDK-AGT-105" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg text-sm uppercase focus:ring-2 focus:ring-blue-500 focus:outline-none">
           </div>
           <div>
@@ -99,7 +118,7 @@
         <div id="adminKeyWrapper" class="hidden bg-amber-50 border border-amber-200 p-3 rounded-lg">
           <label class="block text-xs font-semibold text-amber-900 uppercase mb-1">Office Admin Authorization Key</label>
           <input type="password" id="regAdminKey" placeholder="Enter Admin Key" class="w-full px-3 py-2 border border-amber-300 rounded-lg text-sm bg-white focus:outline-none">
-          <p class="text-[11px] text-amber-700 mt-1">Required to register as an approving Admin.</p>
+          <p class="text-[11px] text-amber-700 mt-1">Required to register as an approving Competent Authority.</p>
         </div>
         <button type="submit" id="registerSubmitBtn" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-lg text-sm transition shadow-sm">
           Complete Registration
@@ -226,9 +245,21 @@
       <!-- Admin Header Banner -->
       <div class="bg-slate-900 text-white rounded-2xl p-5 sm:p-6 shadow-sm flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
-          <span class="bg-amber-500 text-slate-950 text-[11px] font-bold uppercase px-2.5 py-0.5 rounded">Admin Approval Console</span>
+          <span class="bg-amber-500 text-slate-950 text-[11px] font-bold uppercase px-2.5 py-0.5 rounded">Competent Authority Approval Console</span>
           <h2 class="text-xl font-bold mt-1.5">Prasar Bharati, Doordarshan Kendra Agartala</h2>
-          <p id="adminWelcomeMeta" class="text-xs text-slate-300 mt-0.5">AD Nagar, 799003, West Tripura • Logged in as Admin</p>
+          <p id="adminWelcomeMeta" class="text-xs text-slate-300 mt-0.5">AD Nagar, 799003, West Tripura • Signed in as Competent Authority</p>
+          <!-- Active Approving Authority Designation Selector (Editable on Console) -->
+          <div class="mt-3 flex flex-wrap items-center gap-2">
+            <label for="activeAdminPostSelect" class="text-[11px] font-semibold uppercase text-slate-300">Sanctioning Post:</label>
+            <select id="activeAdminPostSelect" onchange="updateActiveAdminPost()" class="bg-slate-800 border border-slate-600 text-white text-xs rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-amber-400">
+              <option value="TD">TD</option>
+              <option value="Head of Office">Head of Office</option>
+              <option value="Head of Engineering">Head of Engineering</option>
+              <option value="Assistant Engineer">Assistant Engineer</option>
+              <option value="Other">Other Post / Designation</option>
+            </select>
+            <input type="text" id="activeAdminCustomPost" oninput="saveCustomActivePost()" placeholder="Enter designation" class="hidden bg-slate-800 border border-slate-600 text-white text-xs rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-amber-400">
+          </div>
         </div>
         <div class="grid grid-cols-3 gap-3 text-center">
           <div class="bg-slate-800 border border-slate-700 rounded-xl px-4 py-2.5">
@@ -322,12 +353,14 @@
     const ORG_ADDRESS = "AD Nagar, 799003, West Tripura";
     const ANNUAL_EARNED_QUOTA = 30;
     const DEFAULT_ADMIN_KEY = "DDK-ADMIN-2026";
+    const STANDARD_POSTS = ["TD", "Head of Office", "Head of Engineering", "Assistant Engineer"];
 
     // Pre-configured with your deployed Google Apps Script Web App URL
     const HARDCODED_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxbOuQXCbftMTV6S_unzju1-ClDavSGcVVM8AGpLx2nC6bSdEz-N9kM7fLBcSiRqz1i/exec";
 
     let scriptUrl = localStorage.getItem("ddk_script_url") || HARDCODED_SCRIPT_URL;
     let currentUser = JSON.parse(localStorage.getItem("ddk_current_user") || "null");
+    let adminPostsMap = JSON.parse(localStorage.getItem("ddk_admin_posts") || "{}");
     let adminFilter = "All";
 
     let users = [];
@@ -364,9 +397,36 @@
         : "py-3 text-slate-500 hover:text-slate-700";
     }
 
-    function toggleAdminKeyField() {
-      const role = document.getElementById("regRole").value;
-      document.getElementById("adminKeyWrapper").classList.toggle("hidden", role !== "admin");
+    function toggleAdminFields() {
+      const isAdmin = document.getElementById("regRole").value === "admin";
+      document.getElementById("adminKeyWrapper").classList.toggle("hidden", !isAdmin);
+      document.getElementById("adminPostWrapper").classList.toggle("hidden", !isAdmin);
+    }
+
+    function toggleCustomPostField() {
+      const val = document.getElementById("regAdminPost").value;
+      document.getElementById("customPostWrapper").classList.toggle("hidden", val !== "Other");
+    }
+
+    function getSelectedRegPost() {
+      const selected = document.getElementById("regAdminPost").value;
+      if (selected === "Other") {
+        return document.getElementById("regCustomPost").value.trim() || "Competent Authority";
+      }
+      return selected;
+    }
+
+    function getUserDesignation(user) {
+      if (!user) return "";
+      if (user.designation) return user.designation;
+      if (user.code && adminPostsMap[user.code.toUpperCase()]) {
+        return adminPostsMap[user.code.toUpperCase()];
+      }
+      // If dept was saved as one of the posts on existing accounts, use it
+      if (user.dept && STANDARD_POSTS.includes(user.dept)) {
+        return user.dept;
+      }
+      return "Head of Office";
     }
 
     async function handleRegister(e) {
@@ -378,6 +438,7 @@
       const dept = document.getElementById("regDept").value.trim();
       const password = document.getElementById("regPassword").value;
       const adminKey = document.getElementById("regAdminKey").value.trim();
+      const designation = role === "admin" ? getSelectedRegPost() : "";
 
       btn.disabled = true;
       btn.textContent = "Registering...";
@@ -385,14 +446,18 @@
       try {
         const res = await fetch(scriptUrl, {
           method: "POST",
-          body: JSON.stringify({ action: "register", role, name, code, dept, password, adminKey })
+          body: JSON.stringify({ action: "register", role, name, code, dept, designation, password, adminKey })
         });
         const data = await res.json();
         if (!data.success) {
           alert(data.message || "Registration failed");
           return;
         }
-        currentUser = { code, name, dept, role };
+        if (role === "admin" && designation) {
+          adminPostsMap[code] = designation;
+          localStorage.setItem("ddk_admin_posts", JSON.stringify(adminPostsMap));
+        }
+        currentUser = { code, name, dept, role, designation };
         localStorage.setItem("ddk_current_user", JSON.stringify(currentUser));
         await refreshData();
         renderApp();
@@ -424,7 +489,11 @@
           alert(data.message || "Invalid Employee Code or Password");
           return;
         }
-        currentUser = data.user;
+        const loggedUser = data.user;
+        if (loggedUser.role === "admin") {
+          loggedUser.designation = getUserDesignation(loggedUser);
+        }
+        currentUser = loggedUser;
         localStorage.setItem("ddk_current_user", JSON.stringify(currentUser));
         await refreshData();
         renderApp();
@@ -577,8 +646,68 @@
       }
     }
 
+    // Admin Console Post/Designation Controls
+    function syncAdminPostSelector() {
+      const desig = getUserDesignation(currentUser);
+      const selectEl = document.getElementById("activeAdminPostSelect");
+      const customEl = document.getElementById("activeAdminCustomPost");
+      if (STANDARD_POSTS.includes(desig)) {
+        selectEl.value = desig;
+        customEl.classList.add("hidden");
+      } else {
+        selectEl.value = "Other";
+        customEl.value = desig;
+        customEl.classList.remove("hidden");
+      }
+    }
+
+    function updateActiveAdminPost() {
+      const selectEl = document.getElementById("activeAdminPostSelect");
+      const customEl = document.getElementById("activeAdminCustomPost");
+      let desig = selectEl.value;
+      if (desig === "Other") {
+        customEl.classList.remove("hidden");
+        desig = customEl.value.trim() || "Competent Authority";
+      } else {
+        customEl.classList.add("hidden");
+      }
+      persistAdminDesignation(desig);
+    }
+
+    function saveCustomActivePost() {
+      const desig = document.getElementById("activeAdminCustomPost").value.trim() || "Competent Authority";
+      persistAdminDesignation(desig);
+    }
+
+    function persistAdminDesignation(desig) {
+      if (!currentUser) return;
+      currentUser.designation = desig;
+      adminPostsMap[currentUser.code.toUpperCase()] = desig;
+      localStorage.setItem("ddk_current_user", JSON.stringify(currentUser));
+      localStorage.setItem("ddk_admin_posts", JSON.stringify(adminPostsMap));
+      document.getElementById("adminWelcomeMeta").textContent =
+        `${ORG_ADDRESS} • Signed in as ${currentUser.name}, ${desig}`;
+    }
+
+    // Format Competent Authority Name + Designation (no employee code)
+    function formatApproverDisplay(rawReviewedBy) {
+      if (!rawReviewedBy) return "Competent Authority, DDK Agartala";
+      const str = String(rawReviewedBy).trim();
+      // If previously saved in old "Name (DDK-AGT-XXX)" format, clean out the code
+      const legacyMatch = str.match(/^(.*?)\s*\((DDK-[^)]+)\)$/i);
+      if (legacyMatch) {
+        const cleanName = legacyMatch[1].trim();
+        const codeKey = legacyMatch[2].toUpperCase();
+        const post = adminPostsMap[codeKey];
+        return post ? `${cleanName}, ${post}` : cleanName;
+      }
+      return str;
+    }
+
     async function updateLeaveStatus(id, status) {
-      const reviewedBy = `${currentUser.name} (${currentUser.code})`;
+      const designation = getUserDesignation(currentUser);
+      // Save Name + Designation (without Employee Code)
+      const reviewedBy = `${currentUser.name}, ${designation}`;
       const reviewedAt = new Date().toISOString().split("T")[0];
 
       try {
@@ -673,6 +802,8 @@
             ? "bg-rose-100 text-rose-800"
             : "bg-amber-100 text-amber-800";
 
+        const approverText = l.reviewedBy ? ` • By: ${formatApproverDisplay(l.reviewedBy)}` : "";
+
         return `
           <div class="border border-slate-200 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-slate-50/50">
             <div>
@@ -682,7 +813,7 @@
                 <span class="text-xs bg-slate-200 text-slate-700 px-2 py-0.5 rounded">Station Leave: ${l.stationLeave}</span>
               </div>
               <h4 class="font-bold text-slate-900 text-sm mt-1.5">${l.type} (${l.days} Day${l.days > 1 ? 's' : ''})</h4>
-              <p class="text-xs text-slate-600 mt-0.5">${formatDateStr(l.startDate)} to ${formatDateStr(l.endDate)} • ${l.reason}</p>
+              <p class="text-xs text-slate-600 mt-0.5">${formatDateStr(l.startDate)} to ${formatDateStr(l.endDate)} • ${l.reason}${approverText}</p>
             </div>
             ${l.status === "Approved" ? `
               <button onclick="downloadPdfReceipt('${l.id}')" class="self-start sm:self-center shrink-0 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-3.5 py-2 rounded-lg transition">
@@ -695,7 +826,10 @@
     }
 
     function renderAdminView() {
-      document.getElementById("adminWelcomeMeta").textContent = `${ORG_ADDRESS} • Signed in as ${currentUser.name} (${currentUser.code})`;
+      syncAdminPostSelector();
+      const desig = getUserDesignation(currentUser);
+      document.getElementById("adminWelcomeMeta").textContent =
+        `${ORG_ADDRESS} • Signed in as ${currentUser.name}, ${desig}`;
       document.getElementById("admPendingCount").textContent = leaves.filter(l => l.status === "Pending").length;
       document.getElementById("admApprovedCount").textContent = leaves.filter(l => l.status === "Approved").length;
       document.getElementById("admRejectedCount").textContent = leaves.filter(l => l.status === "Rejected").length;
@@ -737,7 +871,10 @@
             </td>
             <td class="py-3.5 px-4 text-xs text-slate-700">${formatDateStr(l.startDate)}</td>
             <td class="py-3.5 px-4 text-xs text-slate-700">${formatDateStr(l.endDate)}</td>
-            <td class="py-3.5 px-4">${badge}</td>
+            <td class="py-3.5 px-4">
+              ${badge}
+              ${l.reviewedBy ? `<div class="text-[10px] text-slate-500 mt-1">${formatApproverDisplay(l.reviewedBy)}</div>` : ""}
+            </td>
             <td class="py-3.5 px-4 text-right space-x-1.5 whitespace-nowrap">
               ${l.status === "Pending" ? `
                 <button onclick="updateLeaveStatus('${l.id}', 'Approved')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-2.5 py-1.5 rounded-lg">Approve</button>
@@ -767,6 +904,7 @@
               <p><strong>Station Leave Required:</strong> ${l.stationLeave}</p>
               <p><strong>Dates:</strong> ${formatDateStr(l.startDate)} to ${formatDateStr(l.endDate)}</p>
               <p><strong>Reason:</strong> ${l.reason}</p>
+              ${l.reviewedBy ? `<p><strong>Reviewed By:</strong> ${formatApproverDisplay(l.reviewedBy)}</p>` : ""}
             </div>
             <div class="flex gap-2 pt-1">
               ${l.status === "Pending" ? `
@@ -817,6 +955,7 @@
 
       const elUsed = getEarnedLeaveUsed(l.employeeCode);
       const elRem = Math.max(0, ANNUAL_EARNED_QUOTA - elUsed);
+      const approvedByDisplay = formatApproverDisplay(l.reviewedBy);
 
       const rows = [
         ["Organization", "Prasar Bharati, Doordarshan Kendra Agartala, AD Nagar, 799003, West Tripura"],
@@ -831,7 +970,7 @@
         ["Earned Leave Balance", `${elRem} Days Remaining out of 30 Annual Earned Leaves`],
         ["Purpose / Reason", l.reason],
         ["Sanction Status", String(l.status).toUpperCase()],
-        ["Approved By", l.reviewedBy || "Competent Authority, DDK Agartala"]
+        ["Approved By", approvedByDisplay]
       ];
 
       let y = 64;
@@ -854,14 +993,15 @@
       y += 8;
       doc.setDrawColor(16, 185, 129);
       doc.setFillColor(236, 253, 245);
-      doc.roundedRect(20, y, 170, 24, 3, 3, "FD");
+      doc.roundedRect(20, y, 170, 28, 3, 3, "FD");
       doc.setFont("helvetica", "bold");
       doc.setFontSize(10);
       doc.setTextColor(6, 95, 70);
-      doc.text("DIGITALLY VERIFIED & APPROVED", 26, y + 9);
+      doc.text("DIGITALLY VERIFIED & APPROVED", 26, y + 8);
       doc.setFont("helvetica", "normal");
       doc.setFontSize(8.5);
-      doc.text("Issued by Prasar Bharati, Doordarshan Kendra Agartala, AD Nagar, 799003, West Tripura", 26, y + 16);
+      doc.text(`Sanctioned By: ${approvedByDisplay}`, 26, y + 15);
+      doc.text("Issued by Prasar Bharati, Doordarshan Kendra Agartala, AD Nagar, 799003, West Tripura", 26, y + 22);
 
       // Footer
       doc.setFontSize(8);

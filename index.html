@@ -55,7 +55,7 @@
       <form id="loginForm" onsubmit="handleLogin(event)" class="p-6 space-y-4">
         <div>
           <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Employee Code</label>
-          <input type="text" id="loginCode" required placeholder="e.g., 4857" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg text-sm uppercase focus:ring-2 focus:ring-blue-500 focus:outline-none">
+          <input type="text" id="loginCode" required placeholder="e.g., 4857 or DDK-AGT-101" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg text-sm uppercase focus:ring-2 focus:ring-blue-500 focus:outline-none">
         </div>
         <div>
           <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Password</label>
@@ -74,7 +74,7 @@
         <div>
           <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Account Role</label>
           <select id="regRole" onchange="toggleAdminFields()" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg text-sm bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none">
-            <option value="employee">Employee </option>
+            <option value="employee">Employee (30 Earned Leaves / Year)</option>
             <option value="admin">Admin / Competent Authority</option>
           </select>
         </div>
@@ -99,7 +99,7 @@
 
         <div>
           <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Full Name</label>
-          <input type="text" id="regName" required placeholder="e.g., ABHIJIT SHIL" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
+          <input type="text" id="regName" required placeholder="e.g., Abhijit Shil" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
@@ -108,7 +108,7 @@
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Department / Section</label>
-            <input type="text" id="regDept" required placeholder="Engineering / Admin" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
+            <input type="text" id="regDept" required placeholder="Eng / Admin" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
           </div>
         </div>
         <div>
@@ -153,74 +153,153 @@
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <!-- Leave Application Form -->
-        <div class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
-          <h3 class="text-base font-bold text-slate-900 border-b border-slate-100 pb-3 mb-4">Apply for Leave</h3>
+        <div class="lg:col-span-6 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+          <h3 class="text-base font-bold text-slate-900 border-b border-slate-100 pb-3 mb-4">Apply for Leave (Official Letter Format)</h3>
           <form onsubmit="submitLeave(event)" class="space-y-4">
+            <!-- Auto-populated Logged-In Employee Info -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-slate-50 p-3 rounded-xl border border-slate-200">
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 uppercase mb-1">Employee Name</label>
+                <input type="text" id="appName" required oninput="updateLetterPreview()" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg text-xs font-semibold bg-white uppercase">
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 uppercase mb-1">Employee Code</label>
+                <input type="text" id="appCode" required readonly class="w-full px-2.5 py-1.5 border border-slate-200 rounded-lg text-xs font-mono bg-slate-100 text-slate-700 uppercase">
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 uppercase mb-1">Department / Section</label>
+                <input type="text" id="appDept" required oninput="updateLetterPreview()" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg text-xs font-semibold bg-white">
+              </div>
+            </div>
+
+            <!-- Addressed To -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">Employee Name</label>
-                <input type="text" id="appName" required class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-slate-50">
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Addressed To (Authority)</label>
+                <select id="appAddressedTo" onchange="toggleCustomAddressedTo()" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                  <option value="The Head of Office">The Head of Office</option>
+                  <option value="The Head of Engineering">The Head of Engineering</option>
+                  <option value="The Technical Director (TD)">The Technical Director (TD)</option>
+                  <option value="The Assistant Engineer">The Assistant Engineer</option>
+                  <option value="Other">Other Authority</option>
+                </select>
               </div>
               <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">Employee Code</label>
-                <input type="text" id="appCode" required readonly class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm bg-slate-100 text-slate-600 uppercase">
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Type of Leave</label>
+                <select id="appType" onchange="handleLeaveTypeChange()" required class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                  <option value="Earned / Privilege Leave">Earned / Privilege Leave (EL)</option>
+                  <option value="Compensatory Leave">Compensatory Leave (CO)</option>
+                  <option value="Casual Leave">Casual Leave (CL)</option>
+                  <option value="Sick / Medical Leave">Sick / Medical Leave</option>
+                  <option value="Other Types of Leave">Other Types of Leave</option>
+                </select>
               </div>
             </div>
 
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Department</label>
-              <input type="text" id="appDept" required class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-slate-50">
-            </div>
-
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Type of Leave</label>
-              <select id="appType" onchange="handleLeaveTypeChange()" required class="w-full px-3 py-2.5 border border-slate-300 rounded-lg text-sm bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none">
-                <option value="Earned / Privilege Leave">Earned / Privilege Leave (30 Days/Year Quota)</option>
-                <option value="Compensatory Leave">Compensatory Leave</option>
-                <option value="Casual Leave">Casual Leave</option>
-                <option value="Sick / Medical Leave">Sick / Medical Leave</option>
-                <option value="Other Types of Leave">Other Types of Leave</option>
-              </select>
-              <p id="leavePolicyNote" class="text-[11px] text-blue-700 mt-1">Deducts from your 30-day annual Earned Leave balance upon approval.</p>
+            <div id="customAddressedToWrapper" class="hidden">
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Specify Addressed Authority</label>
+              <input type="text" id="appCustomAddressedTo" oninput="updateLetterPreview()" placeholder="e.g., The Deputy Director (Prog.)" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm">
             </div>
 
             <div id="otherTypeWrapper" class="hidden">
               <label class="block text-xs font-semibold text-slate-700 mb-1">Specify Leave Type</label>
-              <input type="text" id="appOtherType" placeholder="e.g., Special Casual Leave / Maternity / Paternity" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm">
+              <input type="text" id="appOtherType" oninput="updateLetterPreview()" placeholder="e.g., Special Casual Leave / Paternity Leave" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm">
             </div>
 
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Whether Station Leave is Required?</label>
-              <select id="appStationLeave" onchange="toggleStationAddress()" class="w-full px-3 py-2.5 border border-slate-300 rounded-lg text-sm bg-white">
-                <option value="No">No</option>
-                <option value="Yes">Yes</option>
-              </select>
-            </div>
+            <p id="leavePolicyNote" class="text-[11px] text-blue-700 -mt-2">Deducts from your 30-day annual Earned Leave balance upon approval.</p>
 
-            <div id="stationAddressWrapper" class="hidden">
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Outstation Address & Contact (Optional)</label>
-              <input type="text" id="appStationAddress" placeholder="Address during station leave" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm">
-            </div>
-
+            <!-- Main Leave Dates -->
             <div class="grid grid-cols-2 gap-3">
               <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">Start Date</label>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Leave Start Date</label>
                 <input type="date" id="appStartDate" onchange="calculateDays()" required class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm">
               </div>
               <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">End Date</label>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Leave End Date</label>
                 <input type="date" id="appEndDate" onchange="calculateDays()" required class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm">
               </div>
             </div>
 
             <div class="bg-slate-50 border border-slate-200 rounded-lg px-3.5 py-2 flex items-center justify-between text-xs">
-              <span class="text-slate-600 font-medium">Total Leave Duration:</span>
+              <span class="text-slate-600 font-medium">Main Leave Duration:</span>
               <span id="calculatedDaysLabel" class="font-bold text-slate-900">0 Day(s)</span>
+            </div>
+
+            <!-- PREFIX & SUFFIX (Week Off / CO / Holiday before or after leave) -->
+            <div class="bg-indigo-50/60 border border-indigo-200 rounded-xl p-3.5 space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-indigo-950 uppercase">Prefix & Suffix (W/Off / CO / Holiday)</span>
+                <span class="text-[10px] text-indigo-700">Optional</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-700 mb-1">Prefix Details (Before Leave)</label>
+                  <input type="text" id="appPrefix" oninput="updateLetterPreview()" placeholder="e.g., w/off on 10/11/2026 & CO on 11/11/2026, in lieu of 20/10/2026" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs bg-white">
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-700 mb-1">Suffix Details (After Leave)</label>
+                  <input type="text" id="appSuffix" oninput="updateLetterPreview()" placeholder="e.g., w/off on 20/11/2026" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs bg-white">
+                </div>
+              </div>
+            </div>
+
+            <!-- Station Leave Permission -->
+            <div class="bg-amber-50/60 border border-amber-200 rounded-xl p-3.5 space-y-3">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Station Leave Required?</label>
+                  <select id="appStationLeave" onchange="toggleStationFields()" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white">
+                    <option value="No">No</option>
+                    <option value="Yes">Yes (Along with Station Leave Permission)</option>
+                  </select>
+                </div>
+                <div id="stationDestinationWrapper" class="hidden">
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Destination / Place of Visit</label>
+                  <input type="text" id="appDestination" oninput="updateLetterPreview()" placeholder="e.g., Kolkata" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white">
+                </div>
+              </div>
+
+              <div id="stationDatesWrapper" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-700 mb-1">Station Leave From (w.e.f.)</label>
+                  <div class="flex gap-1.5">
+                    <input type="date" id="appStationFromDate" onchange="updateLetterPreview()" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg text-xs bg-white">
+                    <select id="appStationFromSession" onchange="updateLetterPreview()" class="px-2 py-1.5 border border-slate-300 rounded-lg text-xs bg-white font-semibold">
+                      <option value="FN">FN</option>
+                      <option value="AN">AN</option>
+                    </select>
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-700 mb-1">Station Leave To</label>
+                  <div class="flex gap-1.5">
+                    <input type="date" id="appStationToDate" onchange="updateLetterPreview()" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg text-xs bg-white">
+                    <select id="appStationToSession" onchange="updateLetterPreview()" class="px-2 py-1.5 border border-slate-300 rounded-lg text-xs bg-white font-semibold">
+                      <option value="AN">AN</option>
+                      <option value="FN">FN</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <div id="stationAddressWrapper" class="hidden">
+                <label class="block text-[11px] font-semibold text-slate-700 mb-1">Outstation Address & Contact (Optional)</label>
+                <input type="text" id="appStationAddress" oninput="updateLetterPreview()" placeholder="Contact number or address during station leave" class="w-full px-3 py-1.5 border border-slate-300 rounded-lg text-xs bg-white">
+              </div>
             </div>
 
             <div>
               <label class="block text-xs font-semibold text-slate-700 mb-1">Reason / Purpose of Leave</label>
-              <textarea id="appReason" rows="2" required placeholder="Brief reason for leave application..." class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"></textarea>
+              <input type="text" id="appReason" required oninput="updateLetterPreview()" placeholder="e.g., some urgent work / personal work / medical checkup" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
+            </div>
+
+            <!-- Live Official Application Preview Box -->
+            <div class="bg-slate-50 border border-slate-300 rounded-xl p-4 space-y-2">
+              <div class="flex items-center justify-between border-b border-slate-200 pb-1.5">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-600">Live Official Letter Preview</span>
+                <span class="text-[10px] text-slate-400">Matches A4 PDF Receipt</span>
+              </div>
+              <pre id="liveLetterPreview" class="whitespace-pre-wrap font-serif text-xs text-slate-800 leading-relaxed"></pre>
             </div>
 
             <button type="submit" id="leaveSubmitBtn" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 rounded-lg text-sm transition shadow-sm">
@@ -230,7 +309,7 @@
         </div>
 
         <!-- Employee Leave History -->
-        <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+        <div class="lg:col-span-6 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
           <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
             <h3 class="text-base font-bold text-slate-900">My Leave Applications</h3>
             <button onclick="refreshData()" class="text-xs text-blue-600 hover:underline font-medium">Refresh Status</button>
@@ -299,7 +378,7 @@
                 <th class="py-3.5 px-4">Employee Name</th>
                 <th class="py-3.5 px-4">Employee Code</th>
                 <th class="py-3.5 px-4">Types of Leaves</th>
-                <th class="py-3.5 px-4">Station Leave Required</th>
+                <th class="py-3.5 px-4">Station Leave & Prefix/Suffix</th>
                 <th class="py-3.5 px-4">Start Date</th>
                 <th class="py-3.5 px-4">End Date</th>
                 <th class="py-3.5 px-4">Status</th>
@@ -361,12 +440,12 @@
     let scriptUrl = localStorage.getItem("ddk_script_url") || HARDCODED_SCRIPT_URL;
     let currentUser = JSON.parse(localStorage.getItem("ddk_current_user") || "null");
     let adminPostsMap = JSON.parse(localStorage.getItem("ddk_admin_posts") || "{}");
+    let leaveMetaMap = JSON.parse(localStorage.getItem("ddk_leave_meta") || "{}");
     let adminFilter = "All";
 
     let users = [];
     let leaves = [];
 
-    // Migrate any cached legacy admin session immediately on load
     if (currentUser && String(currentUser.role).toLowerCase() === "admin" && !currentUser.designation) {
       const codeKey = String(currentUser.code || "").toUpperCase();
       currentUser.designation = adminPostsMap[codeKey] ||
@@ -390,6 +469,24 @@
         badge.textContent = "Local Mode";
         badge.className = "bg-amber-500/20 text-amber-300 border border-amber-500/30 text-xs px-2 py-0.5 rounded";
       }
+    }
+
+    // Format YYYY-MM-DD into DD/MM/YYYY for official letter & PDF
+    function toSlashDate(val) {
+      if (!val) return "__/__/____";
+      const clean = formatDateStr(val);
+      const parts = clean.split("-");
+      if (parts.length === 3) {
+        return `${parts[2]}/${parts[1]}/${parts[0]}`;
+      }
+      return clean;
+    }
+
+    function formatDateStr(val) {
+      if (!val) return "";
+      const s = String(val);
+      if (s.includes("T")) return s.split("T")[0];
+      return s;
     }
 
     // Auth UI Handlers
@@ -540,13 +637,6 @@
       }
     }
 
-    function formatDateStr(val) {
-      if (!val) return "";
-      const s = String(val);
-      if (s.includes("T")) return s.split("T")[0];
-      return s;
-    }
-
     function getEarnedLeaveUsed(empCode) {
       return leaves
         .filter(l => String(l.employeeCode).toUpperCase() === String(empCode).toUpperCase() &&
@@ -555,37 +645,237 @@
         .reduce((sum, l) => sum + Number(l.days || 0), 0);
     }
 
+    function toggleCustomAddressedTo() {
+      const val = document.getElementById("appAddressedTo").value;
+      document.getElementById("customAddressedToWrapper").classList.toggle("hidden", val !== "Other");
+      updateLetterPreview();
+    }
+
     function handleLeaveTypeChange() {
       const type = document.getElementById("appType").value;
       document.getElementById("otherTypeWrapper").classList.toggle("hidden", type !== "Other Types of Leave");
       const note = document.getElementById("leavePolicyNote");
       if (type === "Earned / Privilege Leave") {
         note.textContent = "Deducts from your 30-day annual Earned Leave balance upon approval.";
-        note.className = "text-[11px] text-blue-700 mt-1";
+        note.className = "text-[11px] text-blue-700 -mt-2";
       } else {
         note.textContent = "No fixed annual cap. Does not deduct from your 30-day Earned Leave quota.";
-        note.className = "text-[11px] text-emerald-700 mt-1";
+        note.className = "text-[11px] text-emerald-700 -mt-2";
       }
+      updateLetterPreview();
     }
 
-    function toggleStationAddress() {
-      const val = document.getElementById("appStationLeave").value;
-      document.getElementById("stationAddressWrapper").classList.toggle("hidden", val !== "Yes");
+    function toggleStationFields() {
+      const isYes = document.getElementById("appStationLeave").value === "Yes";
+      document.getElementById("stationDestinationWrapper").classList.toggle("hidden", !isYes);
+      document.getElementById("stationDatesWrapper").classList.toggle("hidden", !isYes);
+      document.getElementById("stationAddressWrapper").classList.toggle("hidden", !isYes);
+      if (isYes) {
+        const s = document.getElementById("appStartDate").value;
+        const e = document.getElementById("appEndDate").value;
+        if (s && !document.getElementById("appStationFromDate").value) {
+          document.getElementById("appStationFromDate").value = s;
+        }
+        if (e && !document.getElementById("appStationToDate").value) {
+          document.getElementById("appStationToDate").value = e;
+        }
+      }
+      updateLetterPreview();
     }
 
     function calculateDays() {
       const s = document.getElementById("appStartDate").value;
       const e = document.getElementById("appEndDate").value;
-      if (!s || !e) return 0;
+      if (!s || !e) {
+        updateLetterPreview();
+        return 0;
+      }
       const start = new Date(s);
       const end = new Date(e);
       if (end < start) {
         document.getElementById("calculatedDaysLabel").textContent = "Invalid date range";
+        updateLetterPreview();
         return -1;
       }
       const diff = Math.round((end - start) / (1000 * 60 * 60 * 24)) + 1;
       document.getElementById("calculatedDaysLabel").textContent = `${diff} Day(s)`;
+      updateLetterPreview();
       return diff;
+    }
+
+    function getShortLeaveTypeLabel(fullType) {
+      if (!fullType) return "Leave";
+      if (fullType.startsWith("Earned / Privilege Leave")) return "Earned Leave";
+      if (fullType.startsWith("Compensatory Leave")) return "Compensatory Leave";
+      if (fullType.startsWith("Casual Leave")) return "Casual Leave";
+      if (fullType.startsWith("Sick / Medical Leave")) return "Sick / Medical Leave";
+      return fullType;
+    }
+
+    // Build the exact formal letter text from structured fields
+    function composeOfficialLetter(data) {
+      const appDate = toSlashDate(data.appliedAt || new Date().toISOString().split("T")[0]);
+      const recipient = data.addressedTo || "The Head of Office";
+      const startSlash = toSlashDate(data.startDate);
+      const endSlash = toSlashDate(data.endDate);
+      const leaveShort = getShortLeaveTypeLabel(data.type);
+      const isStation = data.stationLeave === "Yes";
+
+      const subjectLine = isStation
+        ? `Subject: Application for ${leaveShort} from ${startSlash} to ${endSlash} along with station leave permission.`
+        : `Subject: Application for ${leaveShort} from ${startSlash} to ${endSlash}.`;
+
+      const reasonPart = data.reason ? `due to ${data.reason}` : "due to personal/urgent work";
+      const destinationPart = (isStation && data.destination)
+        ? `, I have to go to ${data.destination} from ${startSlash} to ${endSlash}`
+        : `, I require ${leaveShort} from ${startSlash} to ${endSlash}`;
+
+      let prefixSuffixClauses = [];
+      if (data.prefix && data.prefix.trim()) {
+        prefixSuffixClauses.push(`along with prefix ${data.prefix.trim()}`);
+      }
+      if (data.suffix && data.suffix.trim()) {
+        prefixSuffixClauses.push(`and suffix ${data.suffix.trim()}`);
+      }
+      const prefixSuffixText = prefixSuffixClauses.length > 0
+        ? `, ${prefixSuffixClauses.join(" ")}`
+        : "";
+
+      let stationGrantClause = "";
+      if (isStation) {
+        const stFrom = toSlashDate(data.stationFromDate || data.startDate);
+        const stFromSess = data.stationFromSession || "FN";
+        const stTo = toSlashDate(data.stationToDate || data.endDate);
+        const stToSess = data.stationToSession || "AN";
+        stationGrantClause = ` along with station leave permission w.e.f. ${stFrom} (${stFromSess}) to ${stTo} (${stToSess})`;
+      }
+
+      const empNameUpper = String(data.employeeName || "").toUpperCase();
+      const empCodeUpper = String(data.employeeCode || "").toUpperCase();
+      const empDept = data.department || "";
+
+      const bodyParagraph =
+        `With profound respect and humble submission, I beg to apprise you that ${reasonPart}${destinationPart}${prefixSuffixText}. ` +
+        `I kindly request you to grant me ${leaveShort} for the mentioned dates${stationGrantClause}. ` +
+        `Employee Name: ${empNameUpper}, Employee Code: ${empCodeUpper}, Department / Section: ${empDept}.`;
+
+      return {
+        appDate,
+        recipient,
+        subjectLine,
+        bodyParagraph,
+        empNameUpper,
+        empCodeUpper,
+        empDept
+      };
+    }
+
+    function getCurrentFormDraft() {
+      const addrSelect = document.getElementById("appAddressedTo").value;
+      const addressedTo = addrSelect === "Other"
+        ? (document.getElementById("appCustomAddressedTo").value.trim() || "The Head of Office")
+        : addrSelect;
+
+      const baseType = document.getElementById("appType").value;
+      const otherText = document.getElementById("appOtherType").value.trim();
+      const finalType = (baseType === "Other Types of Leave" && otherText)
+        ? otherText
+        : baseType;
+
+      return {
+        employeeName: document.getElementById("appName").value.trim(),
+        employeeCode: document.getElementById("appCode").value.trim(),
+        department: document.getElementById("appDept").value.trim(),
+        addressedTo,
+        type: finalType,
+        startDate: document.getElementById("appStartDate").value,
+        endDate: document.getElementById("appEndDate").value,
+        prefix: document.getElementById("appPrefix").value.trim(),
+        suffix: document.getElementById("appSuffix").value.trim(),
+        stationLeave: document.getElementById("appStationLeave").value,
+        destination: document.getElementById("appDestination").value.trim(),
+        stationFromDate: document.getElementById("appStationFromDate").value,
+        stationFromSession: document.getElementById("appStationFromSession").value,
+        stationToDate: document.getElementById("appStationToDate").value,
+        stationToSession: document.getElementById("appStationToSession").value,
+        stationAddress: document.getElementById("appStationAddress").value.trim(),
+        reason: document.getElementById("appReason").value.trim(),
+        appliedAt: new Date().toISOString().split("T")[0]
+      };
+    }
+
+    function updateLetterPreview() {
+      const previewEl = document.getElementById("liveLetterPreview");
+      if (!previewEl) return;
+      const draft = getCurrentFormDraft();
+      const letter = composeOfficialLetter(draft);
+
+      previewEl.textContent =
+`To                                              Date: ${letter.appDate}
+${letter.recipient}
+Doordarshan Kendra, Agartala
+AD Nagar, 799003
+
+Through Proper Channel
+
+${letter.subjectLine}
+
+Respected Sir,
+${letter.bodyParagraph}`;
+    }
+
+    // Encode structured metadata safely into stationAddress column for cross-device cloud sync
+    function encodeCloudStationField(draft) {
+      const parts = [];
+      if (draft.destination) parts.push(`Dest: ${draft.destination}`);
+      if (draft.stationLeave === "Yes") {
+        const stFrom = toSlashDate(draft.stationFromDate || draft.startDate);
+        const stTo = toSlashDate(draft.stationToDate || draft.endDate);
+        parts.push(`w.e.f. ${stFrom} (${draft.stationFromSession}) to ${stTo} (${draft.stationToSession})`);
+      }
+      if (draft.prefix) parts.push(`Prefix: ${draft.prefix}`);
+      if (draft.suffix) parts.push(`Suffix: ${draft.suffix}`);
+      if (draft.addressedTo && draft.addressedTo !== "The Head of Office") parts.push(`To: ${draft.addressedTo}`);
+      if (draft.stationAddress) parts.push(`Addr: ${draft.stationAddress}`);
+      return parts.join(" | ");
+    }
+
+    function parseLeaveDetails(l) {
+      const cached = leaveMetaMap[l.id] || {};
+      const rawNote = String(l.stationAddress || "");
+
+      const extract = (label) => {
+        const m = rawNote.match(new RegExp(label + ":\s*([^|]+)", "i"));
+        return m ? m[1].trim() : "";
+      };
+
+      let stationFromDate = cached.stationFromDate || l.startDate;
+      let stationFromSession = cached.stationFromSession || "FN";
+      let stationToDate = cached.stationToDate || l.endDate;
+      let stationToSession = cached.stationToSession || "AN";
+
+      const wefMatch = rawNote.match(/w\.e\.f\.\s*(\d{2}\/\d{2}\/\d{4})\s*\((FN|AN)\)\s*to\s*(\d{2}\/\d{2}\/\d{4})\s*\((FN|AN)\)/i);
+      if (wefMatch) {
+        const p1 = wefMatch[1].split("/");
+        const p2 = wefMatch[3].split("/");
+        stationFromDate = `${p1[2]}-${p1[1]}-${p1[0]}`;
+        stationFromSession = wefMatch[2].toUpperCase();
+        stationToDate = `${p2[2]}-${p2[1]}-${p2[0]}`;
+        stationToSession = wefMatch[4].toUpperCase();
+      }
+
+      return {
+        ...l,
+        addressedTo: cached.addressedTo || extract("To") || "The Head of Office",
+        destination: cached.destination || extract("Dest"),
+        prefix: cached.prefix || extract("Prefix"),
+        suffix: cached.suffix || extract("Suffix"),
+        stationFromDate,
+        stationFromSession,
+        stationToDate,
+        stationToSession,
+        cleanAddress: cached.stationAddress || extract("Addr") || ""
+      };
     }
 
     async function submitLeave(e) {
@@ -593,13 +883,9 @@
       const days = calculateDays();
       if (days <= 0) return alert("Please select a valid Start Date and End Date.");
 
-      const baseType = document.getElementById("appType").value;
-      const otherText = document.getElementById("appOtherType").value.trim();
-      const finalType = (baseType === "Other Types of Leave" && otherText)
-        ? `Other (${otherText})`
-        : baseType;
+      const draft = getCurrentFormDraft();
 
-      if (baseType === "Earned / Privilege Leave") {
+      if (document.getElementById("appType").value === "Earned / Privilege Leave") {
         const used = getEarnedLeaveUsed(currentUser.code);
         const remaining = ANNUAL_EARNED_QUOTA - used;
         if (days > remaining) {
@@ -611,20 +897,36 @@
       btn.disabled = true;
       btn.textContent = "Submitting & Notifying Admin...";
 
+      const leaveId = "DDK-LV-" + new Date().getFullYear() + "-" + String(Math.floor(100 + Math.random() * 900));
+
+      // Save full structured letter fields locally & in cloud
+      leaveMetaMap[leaveId] = {
+        addressedTo: draft.addressedTo,
+        destination: draft.destination,
+        prefix: draft.prefix,
+        suffix: draft.suffix,
+        stationFromDate: draft.stationFromDate,
+        stationFromSession: draft.stationFromSession,
+        stationToDate: draft.stationToDate,
+        stationToSession: draft.stationToSession,
+        stationAddress: draft.stationAddress
+      };
+      localStorage.setItem("ddk_leave_meta", JSON.stringify(leaveMetaMap));
+
       const newLeave = {
-        id: "DDK-LV-" + new Date().getFullYear() + "-" + String(Math.floor(100 + Math.random() * 900)),
-        employeeCode: currentUser.code,
-        employeeName: document.getElementById("appName").value.trim(),
-        department: document.getElementById("appDept").value.trim(),
-        type: finalType,
-        stationLeave: document.getElementById("appStationLeave").value,
-        stationAddress: document.getElementById("appStationAddress").value.trim(),
-        startDate: document.getElementById("appStartDate").value,
-        endDate: document.getElementById("appEndDate").value,
+        id: leaveId,
+        employeeCode: draft.employeeCode.toUpperCase(),
+        employeeName: draft.employeeName,
+        department: draft.department,
+        type: draft.type,
+        stationLeave: draft.stationLeave,
+        stationAddress: encodeCloudStationField(draft),
+        startDate: draft.startDate,
+        endDate: draft.endDate,
         days: days,
-        reason: document.getElementById("appReason").value.trim(),
+        reason: draft.reason,
         status: "Pending",
-        appliedAt: new Date().toISOString().split("T")[0],
+        appliedAt: draft.appliedAt,
         reviewedBy: "",
         reviewedAt: ""
       };
@@ -693,7 +995,6 @@
         `${ORG_ADDRESS} • Signed in as ${currentUser.name}, ${desig}`;
     }
 
-    // Format Competent Authority Name + Designation (no employee code)
     function formatApproverDisplay(rawReviewedBy) {
       if (!rawReviewedBy) return "Competent Authority, DDK Agartala";
       const str = String(rawReviewedBy).trim();
@@ -745,8 +1046,10 @@
       document.getElementById("appCode").value = currentUser.code;
       document.getElementById("appDept").value = currentUser.dept;
       document.getElementById("calculatedDaysLabel").textContent = "0 Day(s)";
+      toggleCustomAddressedTo();
       handleLeaveTypeChange();
-      toggleStationAddress();
+      toggleStationFields();
+      updateLetterPreview();
     }
 
     function renderApp() {
@@ -780,7 +1083,7 @@
 
     function renderEmployeeView() {
       document.getElementById("empWelcomeName").textContent = currentUser.name;
-      document.getElementById("empWelcomeMeta").textContent = `Employee Code: ${currentUser.code} • Department: ${currentUser.dept}`;
+      document.getElementById("empWelcomeMeta").textContent = `Employee Code: ${currentUser.code} • Department / Section: ${currentUser.dept}`;
       prefillEmployeeForm();
 
       const myLeaves = leaves.filter(l => String(l.employeeCode).toUpperCase() === String(currentUser.code).toUpperCase());
@@ -797,7 +1100,8 @@
         return;
       }
 
-      list.innerHTML = myLeaves.map(l => {
+      list.innerHTML = myLeaves.map(raw => {
+        const l = parseLeaveDetails(raw);
         const badgeClass = l.status === "Approved"
           ? "bg-emerald-100 text-emerald-800"
           : l.status === "Rejected"
@@ -805,23 +1109,27 @@
             : "bg-amber-100 text-amber-800";
 
         const approverText = l.reviewedBy ? ` • By: ${formatApproverDisplay(l.reviewedBy)}` : "";
+        const prefixBadge = l.prefix ? `<span class="text-[11px] bg-indigo-50 text-indigo-700 border border-indigo-200 px-2 py-0.5 rounded">Prefix: ${l.prefix}</span>` : "";
+        const suffixBadge = l.suffix ? `<span class="text-[11px] bg-indigo-50 text-indigo-700 border border-indigo-200 px-2 py-0.5 rounded">Suffix: ${l.suffix}</span>` : "";
 
         return `
           <div class="border border-slate-200 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-slate-50/50">
-            <div>
+            <div class="space-y-1">
               <div class="flex flex-wrap items-center gap-2">
                 <span class="text-xs font-bold text-slate-500">${l.id}</span>
                 <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full ${badgeClass}">${l.status}</span>
                 <span class="text-xs bg-slate-200 text-slate-700 px-2 py-0.5 rounded">Station Leave: ${l.stationLeave}</span>
+                ${prefixBadge}
+                ${suffixBadge}
               </div>
-              <h4 class="font-bold text-slate-900 text-sm mt-1.5">${l.type} (${l.days} Day${l.days > 1 ? 's' : ''})</h4>
-              <p class="text-xs text-slate-600 mt-0.5">${formatDateStr(l.startDate)} to ${formatDateStr(l.endDate)} • ${l.reason}${approverText}</p>
+              <h4 class="font-bold text-slate-900 text-sm pt-0.5">${l.type} (${l.days} Day${l.days > 1 ? 's' : ''})</h4>
+              <p class="text-xs text-slate-600">${toSlashDate(l.startDate)} to ${toSlashDate(l.endDate)} • ${l.reason}${approverText}</p>
             </div>
-            ${l.status === "Approved" ? `
-              <button onclick="downloadPdfReceipt('${l.id}')" class="self-start sm:self-center shrink-0 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-3.5 py-2 rounded-lg transition">
-                Download PDF Receipt
+            <div class="flex gap-2 self-start sm:self-center shrink-0">
+              <button onclick="downloadPdfReceipt('${l.id}')" class="${l.status === 'Approved' ? 'bg-slate-900 hover:bg-slate-800 text-white' : 'bg-white hover:bg-slate-100 text-slate-800 border border-slate-300'} text-xs font-semibold px-3.5 py-2 rounded-lg transition">
+                ${l.status === "Approved" ? "Download PDF Receipt" : "Download Application PDF"}
               </button>
-            ` : ""}
+            </div>
           </div>
         `;
       }).join("");
@@ -846,7 +1154,8 @@
         return;
       }
 
-      tbody.innerHTML = filtered.map(l => {
+      tbody.innerHTML = filtered.map(raw => {
+        const l = parseLeaveDetails(raw);
         const elRem = Math.max(0, ANNUAL_EARNED_QUOTA - getEarnedLeaveUsed(l.employeeCode));
         const badge = l.status === "Approved"
           ? `<span class="bg-emerald-100 text-emerald-800 text-xs font-semibold px-2.5 py-0.5 rounded-full">Approved</span>`
@@ -866,13 +1175,15 @@
             </td>
             <td class="py-3.5 px-4 text-xs font-medium text-slate-800">
               ${l.type}
-              <div class="text-[11px] text-slate-500">${l.days} day(s)</div>
+              <div class="text-[11px] text-slate-500">${l.days} day(s) • ${l.reason}</div>
             </td>
             <td class="py-3.5 px-4 text-xs">
               <span class="font-semibold ${l.stationLeave === 'Yes' ? 'text-amber-700' : 'text-slate-600'}">${l.stationLeave}</span>
+              ${l.prefix ? `<div class="text-[11px] text-indigo-700">Prefix: ${l.prefix}</div>` : ""}
+              ${l.suffix ? `<div class="text-[11px] text-indigo-700">Suffix: ${l.suffix}</div>` : ""}
             </td>
-            <td class="py-3.5 px-4 text-xs text-slate-700">${formatDateStr(l.startDate)}</td>
-            <td class="py-3.5 px-4 text-xs text-slate-700">${formatDateStr(l.endDate)}</td>
+            <td class="py-3.5 px-4 text-xs text-slate-700">${toSlashDate(l.startDate)}</td>
+            <td class="py-3.5 px-4 text-xs text-slate-700">${toSlashDate(l.endDate)}</td>
             <td class="py-3.5 px-4">
               ${badge}
               ${l.reviewedBy ? `<div class="text-[10px] text-slate-500 mt-1">${formatApproverDisplay(l.reviewedBy)}</div>` : ""}
@@ -882,15 +1193,14 @@
                 <button onclick="updateLeaveStatus('${l.id}', 'Approved')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-2.5 py-1.5 rounded-lg">Approve</button>
                 <button onclick="updateLeaveStatus('${l.id}', 'Rejected')" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold px-2.5 py-1.5 rounded-lg">Reject</button>
               ` : ""}
-              ${l.status === "Approved" ? `
-                <button onclick="downloadPdfReceipt('${l.id}')" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-2.5 py-1.5 rounded-lg">PDF Receipt</button>
-              ` : ""}
+              <button onclick="downloadPdfReceipt('${l.id}')" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-2.5 py-1.5 rounded-lg">PDF</button>
             </td>
           </tr>
         `;
       }).join("");
 
-      mobileCards.innerHTML = filtered.map(l => {
+      mobileCards.innerHTML = filtered.map(raw => {
+        const l = parseLeaveDetails(raw);
         const elRem = Math.max(0, ANNUAL_EARNED_QUOTA - getEarnedLeaveUsed(l.employeeCode));
         return `
           <div class="p-4 space-y-2.5">
@@ -903,8 +1213,10 @@
             </div>
             <div class="text-xs text-slate-700 space-y-1 bg-slate-50 p-2.5 rounded-lg">
               <p><strong>Leave Type:</strong> ${l.type} (${l.days} day/s)</p>
-              <p><strong>Station Leave Required:</strong> ${l.stationLeave}</p>
-              <p><strong>Dates:</strong> ${formatDateStr(l.startDate)} to ${formatDateStr(l.endDate)}</p>
+              <p><strong>Station Leave:</strong> ${l.stationLeave}</p>
+              ${l.prefix ? `<p><strong>Prefix:</strong> ${l.prefix}</p>` : ""}
+              ${l.suffix ? `<p><strong>Suffix:</strong> ${l.suffix}</p>` : ""}
+              <p><strong>Dates:</strong> ${toSlashDate(l.startDate)} to ${toSlashDate(l.endDate)}</p>
               <p><strong>Reason:</strong> ${l.reason}</p>
               ${l.reviewedBy ? `<p><strong>Reviewed By:</strong> ${formatApproverDisplay(l.reviewedBy)}</p>` : ""}
             </div>
@@ -913,104 +1225,127 @@
                 <button onclick="updateLeaveStatus('${l.id}', 'Approved')" class="flex-1 bg-emerald-600 text-white text-xs font-semibold py-2 rounded-lg">Approve</button>
                 <button onclick="updateLeaveStatus('${l.id}', 'Rejected')" class="flex-1 bg-rose-600 text-white text-xs font-semibold py-2 rounded-lg">Reject</button>
               ` : ""}
-              ${l.status === "Approved" ? `
-                <button onclick="downloadPdfReceipt('${l.id}')" class="w-full bg-slate-900 text-white text-xs font-semibold py-2 rounded-lg">Download PDF Receipt</button>
-              ` : ""}
+              <button onclick="downloadPdfReceipt('${l.id}')" class="flex-1 bg-slate-900 text-white text-xs font-semibold py-2 rounded-lg">Download PDF</button>
             </div>
           </div>
         `;
       }).join("");
     }
 
-    // Generate Official A4 PDF Receipt
+    // Generate Official Formal Letter & Sanction A4 PDF
     function downloadPdfReceipt(id) {
-      const l = leaves.find(item => item.id === id);
-      if (!l) return;
+      const raw = leaves.find(item => item.id === id);
+      if (!raw) return;
+      const l = parseLeaveDetails(raw);
+      const letter = composeOfficialLetter(l);
+
       const { jsPDF } = window.jspdf;
       const doc = new jsPDF({ unit: "mm", format: "a4" });
 
-      // Header Banner
+      // Top Official Header Bar
       doc.setFillColor(15, 23, 42);
-      doc.rect(0, 0, 210, 38, "F");
-
+      doc.rect(0, 0, 210, 26, "F");
       doc.setTextColor(255, 255, 255);
       doc.setFont("helvetica", "bold");
-      doc.setFontSize(14);
-      doc.text("PRASAR BHARATI", 105, 13, { align: "center" });
       doc.setFontSize(12);
-      doc.text("DOORDARSHAN KENDRA AGARTALA", 105, 20, { align: "center" });
+      doc.text("PRASAR BHARATI • DOORDARSHAN KENDRA AGARTALA", 105, 11, { align: "center" });
       doc.setFont("helvetica", "normal");
-      doc.setFontSize(9.5);
-      doc.text("AD Nagar, 799003, West Tripura", 105, 27, { align: "center" });
-      doc.setFontSize(8.5);
-      doc.text("OFFICIAL LEAVE SANCTION & APPROVAL RECEIPT", 105, 33, { align: "center" });
+      doc.setFontSize(9);
+      doc.text("AD Nagar, 799003, West Tripura", 105, 18, { align: "center" });
 
-      // Meta Bar
-      doc.setTextColor(30, 41, 59);
-      doc.setFont("helvetica", "bold");
-      doc.setFontSize(10);
-      doc.text(`Receipt / Application ID: ${l.id}`, 20, 50);
-      doc.text(`Approval Date: ${formatDateStr(l.reviewedAt) || new Date().toISOString().split("T")[0]}`, 190, 50, { align: "right" });
+      // Formal Letter Body
+      doc.setTextColor(15, 23, 42);
+      doc.setFont("times", "normal");
+      doc.setFontSize(12);
 
+      let y = 40;
+      doc.text("To", 22, y);
+      doc.text(`Date: ${letter.appDate}`, 188, y, { align: "right" });
+
+      y += 6;
+      doc.text(letter.recipient, 22, y);
+      y += 6;
+      doc.text("Doordarshan Kendra, Agartala", 22, y);
+      y += 6;
+      doc.text("AD Nagar, 799003", 22, y);
+
+      y += 12;
+      doc.setFont("times", "bold");
+      doc.text("Through Proper Channel", 22, y);
+
+      y += 11;
+      const subjectWrapped = doc.splitTextToSize(letter.subjectLine, 166);
+      doc.text(subjectWrapped, 22, y);
+      y += subjectWrapped.length * 6 + 6;
+
+      doc.setFont("times", "normal");
+      doc.text("Respected Sir,", 22, y);
+      y += 8;
+
+      // Indented Main Paragraph with Employee Name, Code & Department embedded inside
+      const bodyWrapped = doc.splitTextToSize("        " + letter.bodyParagraph, 166);
+      doc.text(bodyWrapped, 22, y);
+      y += bodyWrapped.length * 6.5 + 14;
+
+      // Applicant Signature Block (Right Aligned)
+      doc.text("Yours faithfully,", 188, y, { align: "right" });
+      y += 14;
+      doc.setFont("times", "bold");
+      doc.text(letter.empNameUpper, 188, y, { align: "right" });
+      y += 6;
+      doc.setFont("times", "normal");
+      doc.text(`Employee Code: ${letter.empCodeUpper}`, 188, y, { align: "right" });
+      y += 6;
+      doc.text(`Department / Section: ${letter.empDept}`, 188, y, { align: "right" });
+
+      // Divider before Official Office Order / Sanction Status
+      y += 14;
       doc.setDrawColor(203, 213, 225);
-      doc.line(20, 54, 190, 54);
+      doc.line(22, y, 188, y);
+      y += 8;
 
       const elUsed = getEarnedLeaveUsed(l.employeeCode);
       const elRem = Math.max(0, ANNUAL_EARNED_QUOTA - elUsed);
       const approvedByDisplay = formatApproverDisplay(l.reviewedBy);
+      const isApproved = l.status === "Approved";
 
-      const rows = [
-        ["Organization", "Prasar Bharati, Doordarshan Kendra Agartala, AD Nagar, 799003, West Tripura"],
-        ["Employee Name", l.employeeName],
-        ["Employee Code", l.employeeCode],
-        ["Department / Section", l.department],
-        ["Type of Leave", l.type],
-        ["Station Leave Required", l.stationLeave + (l.stationLeave === "Yes" && l.stationAddress ? ` (${l.stationAddress})` : "")],
-        ["Start Date", formatDateStr(l.startDate)],
-        ["End Date", formatDateStr(l.endDate)],
-        ["Total Duration", `${l.days} Day(s)`],
-        ["Earned Leave Balance", `${elRem} Days Remaining out of 30 Annual Earned Leaves`],
-        ["Purpose / Reason", l.reason],
-        ["Sanction Status", String(l.status).toUpperCase()],
-        ["Approved By", approvedByDisplay]
-      ];
+      doc.setDrawColor(isApproved ? 16 : 148, isApproved ? 185 : 163, isApproved ? 129 : 184);
+      doc.setFillColor(isApproved ? 236 : 248, isApproved ? 253 : 250, isApproved ? 245 : 252);
+      doc.roundedRect(22, y, 166, 36, 3, 3, "FD");
 
-      let y = 64;
-      rows.forEach(([label, val]) => {
-        doc.setFont("helvetica", "bold");
-        doc.setFontSize(9.5);
-        doc.setTextColor(71, 85, 105);
-        doc.text(label + ":", 22, y);
+      const approvalDateStr = toSlashDate(l.reviewedAt || new Date().toISOString().split("T")[0]);
+      const headerStatusLine = isApproved
+        ? `May be approved : ${approvedByDisplay}, ${approvalDateStr}`
+        : `APPLICATION STATUS: ${String(l.status).toUpperCase()}`;
 
-        doc.setFont("helvetica", "normal");
-        doc.setTextColor(15, 23, 42);
-        const wrapped = doc.splitTextToSize(String(val), 112);
-        doc.text(wrapped, 75, y);
-        y += Math.max(8, wrapped.length * 5.5 + 2.5);
-        doc.setDrawColor(241, 245, 249);
-        doc.line(20, y - 3, 190, y - 3);
-      });
-
-      // Approval Seal Box
-      y += 8;
-      doc.setDrawColor(16, 185, 129);
-      doc.setFillColor(236, 253, 245);
-      doc.roundedRect(20, y, 170, 28, 3, 3, "FD");
       doc.setFont("helvetica", "bold");
       doc.setFontSize(10);
-      doc.setTextColor(6, 95, 70);
-      doc.text("DIGITALLY VERIFIED & APPROVED", 26, y + 8);
+      doc.setTextColor(isApproved ? 6 : 51, isApproved ? 95 : 65, isApproved ? 70 : 85);
+      const headerWrapped = doc.splitTextToSize(headerStatusLine, 156);
+      doc.text(headerWrapped, 27, y + 8);
+
       doc.setFont("helvetica", "normal");
-      doc.setFontSize(8.5);
-      doc.text(`Sanctioned By: ${approvedByDisplay}`, 26, y + 15);
-      doc.text("Issued by Prasar Bharati, Doordarshan Kendra Agartala, AD Nagar, 799003, West Tripura", 26, y + 22);
+      doc.setFontSize(9);
+      doc.setTextColor(30, 41, 59);
+      doc.text(`Application ID: ${l.id}   |   Duration: ${l.days} Day(s)   |   Earned Leave Balance: ${elRem} / 30 Days`, 27, y + 16);
+      doc.text(
+        isApproved
+          ? `Approved By: ${approvedByDisplay}   |   Date: ${approvalDateStr}`
+          : "Pending Competent Authority Approval",
+        27,
+        y + 23
+      );
+      if (l.cleanAddress) {
+        doc.text(`Outstation Contact / Address: ${l.cleanAddress}`, 27, y + 30);
+      }
 
       // Footer
+      doc.setFont("helvetica", "normal");
       doc.setFontSize(8);
       doc.setTextColor(100, 116, 139);
-      doc.text("This is a system-generated leave sanction receipt. No physical signature is required.", 105, 282, { align: "center" });
+      doc.text("Generated via Prasar Bharati, Doordarshan Kendra Agartala Leave Portal.", 105, 285, { align: "center" });
 
-      doc.save(`DDK_Agartala_Leave_Receipt_${l.employeeCode}_${l.id}.pdf`);
+      doc.save(`DDK_Agartala_Leave_${l.employeeCode}_${l.id}.pdf`);
     }
 
     function openCloudModal() {
